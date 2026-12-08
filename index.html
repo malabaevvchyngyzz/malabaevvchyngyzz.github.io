@@ -176,6 +176,12 @@
         link: "https://firstscene.dpdns.org" },
       { title: "Own domain", sub: "Deployed on GitHub Pages", status: "done",
         text: "This site: a custom domain, DNS and HTTPS set up and running for free." },
+      { title: "Scale models", sub: "Big Ben · Eiffel Tower · Tower Bridge", status: "done",
+        text: "Built scale models of Big Ben, the Eiffel Tower and Tower Bridge." },
+      { title: "Rubik's cubes", sub: "Solves many kinds of puzzles", status: "done",
+        text: "Solve many different kinds of Rubik's cubes and twisty puzzles, not just the classic 3×3." },
+      { title: "Table tennis", sub: "Plays table tennis", status: "done",
+        text: "I play table tennis — my sport outside of code." },
       { title: "IELTS", sub: "Target: band 7+", status: "goal",
         text: "Preparing now. Goal: 7+ overall." },
       { title: "SAT", sub: "Next after IELTS", status: "goal",
@@ -227,7 +233,7 @@
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-      camera.position.set(0, 1.6, 8.2);
+      camera.position.set(0, 1.8, 8.6);
       camera.lookAt(0, 0, 0);
 
       scene.add(new THREE.AmbientLight(0xffffff, 0.55));
@@ -300,7 +306,7 @@
       // Ring of cards
       const ring = new THREE.Group();
       scene.add(ring);
-      const R = 3.3, cards = [];
+      const R = Math.max(3.3, items.length * 2.45 / (Math.PI * 2)), cards = [];
       const cardGeo = new THREE.BoxGeometry(2.0, 1.25, 0.05);
       items.forEach((a, i) => {
         const angle = (i / items.length) * Math.PI * 2;
@@ -382,7 +388,7 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         // pull the camera back on narrow screens so the ring fits
-        camera.position.z = w < 520 ? 10.5 : 8.2;
+        camera.position.z = (w < 520 ? 7.3 : 5.2) + R;
         camera.updateProjectionMatrix();
       }
       new ResizeObserver(resize).observe(stage);
