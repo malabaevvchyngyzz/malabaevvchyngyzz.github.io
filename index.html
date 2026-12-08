@@ -242,7 +242,9 @@
       const rim = new THREE.DirectionalLight(0x9fdcc4, 0.7);
       rim.position.set(-5, 3, -4);
       scene.add(rim);
-      scene.add(Object.assign(new THREE.PointLight(ACCENT, 12, 9), { position: new THREE.Vector3(0, 0.2, 0) }));
+      const glow = new THREE.PointLight(ACCENT, 12, 9);
+      glow.position.set(0, 0.2, 0);
+      scene.add(glow);
 
       // ---------- helpers ----------
       const mat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.1 }, o));
