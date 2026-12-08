@@ -181,6 +181,22 @@
     .v-photo a:hover img, .v-photo a:focus-visible img { border-color: var(--accent); }
     .v-photo figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
     @media (max-width: 560px) { .v-info { flex-direction: column; } .v-photo { width: 100%; max-width: 320px; } }
+    .v-photo a { cursor: zoom-in; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center;
+      padding: 64px 16px 16px;
+      background: rgba(6, 7, 8, 0.94);
+      cursor: zoom-out;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid var(--line); cursor: default; }
+    .lb-close {
+      position: absolute; top: 12px; right: 14px;
+      width: 44px; height: 44px; cursor: pointer;
+      background: var(--bg); border: 1px solid var(--line); color: var(--fg); font: 24px/1 inherit;
+    }
+    .lb-close:hover, .lb-close:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
   </style>
 </head>
 <body>
@@ -233,13 +249,17 @@
           <a class="v-link" id="v-link" hidden></a>
         </div>
         <figure class="v-photo" id="v-photo" hidden>
-          <a id="v-photo-a" target="_blank" rel="noopener"><img id="v-photo-img" alt=""></a>
+          <a id="v-photo-a" aria-label="Enlarge photo"><img id="v-photo-img" alt=""></a>
           <figcaption id="v-photo-cap"></figcaption>
         </figure>
       </div>
     </div>
   </div>
 
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo">
+    <button class="lb-close" id="lb-close" type="button" aria-label="Close photo">×</button>
+    <img id="lb-img" alt="">
+  </div>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
   <script>
     // ---- Edit this list to add achievements. status: "done", "goal" or "focus". ----
@@ -261,12 +281,14 @@
           { model: "certificate", title: "QR certificates", text: "Certificates are issued with a QR code. Scan it and the site confirms the certificate is real." },
           { model: "database", title: "Flask + SQLite", text: "Python and Flask on the backend, SQLite for storage, hosted on PythonAnywhere." }
         ] },
-      { title: "Own domain", model: "domain", sub: "Deployed on GitHub Pages", status: "done",
-        text: "This site: a custom domain, DNS and HTTPS set up and running for free.",
+      { title: "Hanger", model: "hangerRack", sub: "Outfit picker · Flask + SQLite", status: "done",
+        text: "A web app that picks today's outfit from your own closet.",
+        link: "https://hanger-omega.vercel.app",
         parts: [
-          { model: "domain", title: "Domain", text: "chyngyzmalabaev.dpdns.org — this site lives on its own address." },
-          { model: "dns", title: "DNS", text: "The browser asks DNS where the domain points, DNS answers with GitHub's servers, and the page loads from there." },
-          { model: "lock", title: "HTTPS", text: "Traffic is encrypted with a free TLS certificate, so the site always opens over HTTPS." }
+          { model: "closet", title: "Closet", text: "Photograph your clothes once, in batches. The dominant color of every item is detected automatically and named: red, beige, denim, burgundy…" },
+          { model: "vibe", title: "Vibe", text: "Type how you want to look — “all black”, “formal”, “cozy”. Hanger reads colors, formality, warmth and mood." },
+          { model: "outfits", title: "Outfits", text: "Three complete outfits from what you own, scored on how well the colors work together and how well they fit the vibe." },
+          { model: "hangerweb", title: "The app", text: "Flask + SQLite + Pillow only. No paid services, no API keys." }
         ] },
       { title: "Scale models", model: "landmarks", sub: "Big Ben · Eiffel Tower · Tower Bridge", status: "done",
         text: "Built scale models of Big Ben, the Eiffel Tower and Tower Bridge.",
@@ -274,8 +296,8 @@
           { model: "landmarks", title: "All three", text: "Three landmarks I built as scale models." },
           { model: "bigbenset", title: "Big Ben", text: "My model of the clock tower with a wing of the Palace of Westminster, made of cardboard and wooden sticks.",
             photo: "img/bigben-model.jpg", photoAlt: "Handmade model of Big Ben and part of the Palace of Westminster", caption: "The real model · tap to enlarge" },
-          { model: "eiffel", title: "Eiffel Tower", text: "Paris, 1889: a wrought-iron lattice tower." },
-          { model: "towerbridge", title: "Tower Bridge", text: "London's bridge over the Thames: two towers joined by high walkways." }
+          { model: "eiffel", title: "Eiffel Tower", text: "My model of the Paris tower: cardboard covered with white paper, the iron lattice drawn with a black marker." },
+          { model: "towerbridge", title: "Tower Bridge", text: "My cardboard model of London's bridge: two towers joined by high walkways, with suspension cables holding the side spans." }
         ] },
       { title: "Rubik's cubes", model: "rubik", sub: "Solves many kinds of puzzles", status: "done",
         text: "Solve many different kinds of Rubik's cubes and twisty puzzles, not just the classic 3×3.",
@@ -567,35 +589,110 @@
         }
         return g;
       }
+      // White paper texture with a black-marker lattice; rx/ry = tiles across/along a face
+      function markerLattice(rx, ry) {
+        const t = tex(128, 128, (x, w, h) => {
+          x.fillStyle = "#f4f3ef"; x.fillRect(0, 0, w, h);
+          x.strokeStyle = "#151515"; x.lineCap = "round";
+          x.lineWidth = 7; x.strokeRect(3, 3, w - 6, h - 6);
+          x.lineWidth = 4;
+          x.beginPath(); x.moveTo(8, 8); x.lineTo(w - 8, h - 8); x.moveTo(w - 8, 8); x.lineTo(8, h - 8); x.stroke();
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.repeat.set(rx, ry);
+        return new THREE.MeshStandardMaterial({ map: t, roughness: 0.85 });
+      }
+      function markerEdges(mesh) {
+        const e = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry), new THREE.LineBasicMaterial({ color: 0x151515 }));
+        mesh.add(e);
+        return mesh;
+      }
       function eiffel() {
         const ef = group();
-        const iron = mat(0x7a5a3c, { metalness: 0.5, roughness: 0.45 });
+        const white = mat(0xf4f3ef, { roughness: 0.85 });
+        const legM = markerLattice(1, 4);
         for (const sx of [-1, 1]) for (const sz of [-1, 1])
-          add(ef, Bx(0.06, 0.42, 0.06), iron, sx * 0.2, 0.19, sz * 0.2, -sz * 0.32, 0, sx * 0.32);
-        const arch = Tor(0.15, 0.018, 6, 20, Math.PI);
-        add(ef, arch, iron, 0, 0.04, 0.17);
-        add(ef, arch, iron, 0, 0.04, -0.17);
-        add(ef, arch, iron, 0.17, 0.04, 0, 0, Math.PI / 2, 0);
-        add(ef, arch, iron, -0.17, 0.04, 0, 0, Math.PI / 2, 0);
-        add(ef, Bx(0.34, 0.03, 0.34), iron, 0, 0.4, 0);
-        add(ef, Cy(0.07, 0.15, 0.42, 4), iron, 0, 0.62, 0, 0, Math.PI / 4, 0);
-        add(ef, Bx(0.14, 0.025, 0.14), iron, 0, 0.84, 0);
-        add(ef, Cy(0.012, 0.065, 0.62, 4), iron, 0, 1.16, 0, 0, Math.PI / 4, 0);
-        add(ef, Cy(0.004, 0.008, 0.16, 6), iron, 0, 1.55, 0);
+          markerEdges(add(ef, Bx(0.07, 0.42, 0.07), legM, sx * 0.2, 0.19, sz * 0.2, -sz * 0.32, 0, sx * 0.32));
+        const arch = Tor(0.15, 0.016, 6, 20, Math.PI), ink = mat(0x151515, { roughness: 0.6 });
+        add(ef, arch, ink, 0, 0.04, 0.17);
+        add(ef, arch, ink, 0, 0.04, -0.17);
+        add(ef, arch, ink, 0.17, 0.04, 0, 0, Math.PI / 2, 0);
+        add(ef, arch, ink, -0.17, 0.04, 0, 0, Math.PI / 2, 0);
+        markerEdges(add(ef, Bx(0.36, 0.035, 0.36), white, 0, 0.4, 0));
+        markerEdges(add(ef, Cy(0.07, 0.15, 0.42, 4), markerLattice(4, 3), 0, 0.62, 0, 0, Math.PI / 4, 0));
+        markerEdges(add(ef, Bx(0.15, 0.03, 0.15), white, 0, 0.84, 0));
+        markerEdges(add(ef, Cy(0.012, 0.065, 0.62, 4), markerLattice(4, 6), 0, 1.16, 0, 0, Math.PI / 4, 0));
+        add(ef, Cy(0.004, 0.008, 0.16, 6), ink, 0, 1.55, 0);
         return ef;
       }
+      // Tower Bridge in cardboard: wide side spans, high walkways, opening bascules, chains with hangers
+      function towerFaceTex() {
+        return tex(64, 192, (x, w, h) => {
+          x.fillStyle = "#c9a46e"; x.fillRect(0, 0, w, h);
+          x.strokeStyle = "#8a6a48"; x.lineWidth = 3; x.strokeRect(2, 2, w - 4, h - 4);
+          x.fillStyle = "#8a6a48"; for (let r = 1; r < 4; r++) x.fillRect(0, r * 46, w, 3);
+          x.fillStyle = "#5a4630";
+          for (let r = 0; r < 4; r++) for (const cx of [20, 44]) {
+            const y = 20 + r * 46;
+            x.fillRect(cx - 6, y, 12, 22);
+            x.beginPath(); x.arc(cx, y, 6, Math.PI, 0); x.fill();
+          }
+        });
+      }
       function towerBridge() {
-        const tb = group(), stone = stoneM(), dark = darkM();
-        const blue = mat(0x5b84b1, { roughness: 0.5, metalness: 0.2 });
+        const tb = group();
+        const card = mat(0xc9a46e, { roughness: 0.85 }), dark = mat(0x8a6a48, { roughness: 0.85 });
+        const deckM = mat(0xb08a5a, { roughness: 0.8 }), cable = mat(0x2a2a2a, { roughness: 0.5, metalness: 0.3 });
+        const faceM = new THREE.MeshStandardMaterial({ map: towerFaceTex(), roughness: 0.85 });
+        const TX = 0.32, DY = 0.24;
+        add(tb, Bx(2.05, 0.02, 0.62), mat(0x3d6f96, { roughness: 0.35, metalness: 0.1 }), 0, 0.01, 0);
         for (const sx of [-1, 1]) {
-          add(tb, Bx(0.14, 0.62, 0.14), stone, sx * 0.2, 0.31, 0);
-          add(tb, new THREE.ConeGeometry(0.105, 0.16, 4), dark, sx * 0.2, 0.7, 0, 0, Math.PI / 4, 0);
-          add(tb, Cy(0.004, 0.01, 0.08, 6), dark, sx * 0.2, 0.82, 0);
-          for (const z of [0.05, -0.05]) beam(tb, [sx * 0.2, 0.52, z], [sx * 0.43, 0.22, z], blue, 0.008);
+          const x0 = sx * TX;
+          add(tb, Bx(0.28, 0.2, 0.24), dark, x0, 0.12, 0);
+          add(tb, Bx(0.18, 0.62, 0.18), [faceM, faceM, card, card, faceM, faceM], x0, 0.53, 0);
+          for (const cx of [-1, 1]) for (const cz of [-1, 1]) {
+            add(tb, Cy(0.022, 0.022, 0.7, 8), card, x0 + cx * 0.09, 0.57, cz * 0.09);
+            add(tb, new THREE.ConeGeometry(0.03, 0.1, 8), dark, x0 + cx * 0.09, 0.97, cz * 0.09);
+          }
+          add(tb, new THREE.ConeGeometry(0.13, 0.2, 4), dark, x0, 0.94, 0, 0, Math.PI / 4, 0);
+          add(tb, Cy(0.004, 0.01, 0.1, 6), dark, x0, 1.09, 0);
+          // side span, shore tower
+          add(tb, Bx(0.56, 0.035, 0.16), deckM, sx * 0.69, DY, 0);
+          add(tb, Bx(0.1, 0.3, 0.16), card, sx * 0.94, 0.15, 0);
+          add(tb, new THREE.ConeGeometry(0.075, 0.1, 4), dark, sx * 0.94, 0.35, 0, 0, Math.PI / 4, 0);
+          // suspension chains with vertical hangers
+          for (const z of [-0.075, 0.075]) {
+            const pts = [];
+            for (let i = 0; i <= 16; i++) {
+              const u = i / 16;
+              pts.push(new THREE.Vector3(sx * (0.41 + u * 0.48), 0.72 * (1 - u) + 0.36 * u - 0.24 * Math.sin(Math.PI * u), z));
+            }
+            add(tb, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.012, 6, false), cable);
+            for (let i = 1; i < 16; i++) beam(tb, [pts[i].x, pts[i].y, z], [pts[i].x, DY + 0.018, z], cable, 0.004);
+          }
         }
-        add(tb, Bx(0.86, 0.035, 0.11), blue, 0, 0.2, 0);
-        add(tb, Bx(0.27, 0.035, 0.07), blue, 0, 0.55, 0);
-        return tb;
+        // two high-level walkways, each a small truss
+        for (const z of [-0.06, 0.06]) {
+          add(tb, Bx(0.46, 0.02, 0.04), deckM, 0, 0.8, z);
+          add(tb, Bx(0.46, 0.02, 0.04), deckM, 0, 0.7, z);
+          for (let i = 0; i < 6; i++) {
+            const xa = -0.23 + i * 0.0767, xb = xa + 0.0767;
+            beam(tb, [xa, 0.71, z], [xb, 0.79, z], cable, 0.004);
+            beam(tb, [xa, 0.79, z], [xb, 0.71, z], cable, 0.004);
+          }
+        }
+        // bascules that lift
+        const leaves = [-1, 1].map(sx => {
+          const h = group(); h.position.set(sx * 0.23, DY, 0); tb.add(h);
+          add(h, Bx(0.23, 0.035, 0.16), deckM, -sx * 0.115, 0, 0);
+          return { h, sx };
+        });
+        const tick = t => {
+          const q = t % 9;
+          const open = q < 2 ? 0 : q < 3.5 ? ease((q - 2) / 1.5) : q < 5.5 ? 1 : q < 7 ? 1 - ease((q - 5.5) / 1.5) : 0;
+          leaves.forEach(({ h, sx }) => { h.rotation.z = -sx * 0.75 * open; });
+        };
+        return { obj: tb, tick };
       }
       function calcFace(x, w, h) {
         x.fillStyle = "#1c1f24"; x.fillRect(0, 0, w, h);
@@ -735,6 +832,56 @@
             if (c === (r * 3 + 1) % 4) { x.fillStyle = "#22262c"; x.fill(); }
           }
         };
+      }
+
+      // ---------- Hanger: clothes, hangers, rack ----------
+      const extrudeCloth = sh => new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 1 });
+      function shirtShape() {
+        const sh = new THREE.Shape();
+        sh.moveTo(-0.08, 0.2); sh.lineTo(-0.2, 0.15); sh.lineTo(-0.27, 0.02); sh.lineTo(-0.19, -0.02); sh.lineTo(-0.15, 0.06);
+        sh.lineTo(-0.15, -0.22); sh.lineTo(0.15, -0.22); sh.lineTo(0.15, 0.06); sh.lineTo(0.19, -0.02); sh.lineTo(0.27, 0.02);
+        sh.lineTo(0.2, 0.15); sh.lineTo(0.08, 0.2); sh.quadraticCurveTo(0, 0.12, -0.08, 0.2);
+        return sh;
+      }
+      function pantsShape() {
+        const sh = new THREE.Shape();
+        sh.moveTo(-0.13, 0.2); sh.lineTo(0.13, 0.2); sh.lineTo(0.15, -0.25); sh.lineTo(0.03, -0.25);
+        sh.lineTo(0, -0.02); sh.lineTo(-0.03, -0.25); sh.lineTo(-0.15, -0.25); sh.closePath();
+        return sh;
+      }
+      function clothes(kind, color) {
+        return new THREE.Mesh(extrudeCloth(kind === "pants" ? pantsShape() : shirtShape()), mat(color, { roughness: 0.9 }));
+      }
+      function hangerWithClothes(kind, color) {
+        const g = group();
+        const metal = mat(0xb8bcc2, { metalness: 0.8, roughness: 0.3 });
+        add(g, Tor(0.035, 0.006, 6, 20, Math.PI * 1.25), metal, 0, 0, 0, 0, 0, -Math.PI * 0.12);
+        beam(g, [0, -0.035, 0], [0, -0.07, 0], metal, 0.005);
+        beam(g, [0, -0.07, 0], [-0.18, -0.15, 0], metal, 0.006);
+        beam(g, [0, -0.07, 0], [0.18, -0.15, 0], metal, 0.006);
+        beam(g, [-0.18, -0.15, 0], [0.18, -0.15, 0], metal, 0.006);
+        const c = clothes(kind, color);
+        c.position.set(0, kind === "pants" ? -0.37 : -0.33, -0.015);
+        g.add(c);
+        return g;
+      }
+      function rack(items, width = 1.7) {
+        const g = group();
+        const metal = mat(0x9aa0a8, { metalness: 0.8, roughness: 0.3 });
+        const H = 1.35, hw = width / 2;
+        for (const sx of [-1, 1]) {
+          add(g, Cy(0.014, 0.014, H, 10), metal, sx * hw, H / 2, 0);
+          add(g, Bx(0.04, 0.02, 0.36), metal, sx * hw, 0.01, 0);
+        }
+        add(g, Cy(0.012, 0.012, width, 10), metal, 0, H, 0, 0, 0, Math.PI / 2);
+        const hangers = items.map(([kind, color, name], i) => {
+          const h = hangerWithClothes(kind, color);
+          h.position.set(-hw + width * (i + 0.5) / items.length, H, 0);
+          g.add(h);
+          if (name) { const l = label(name, "#e8e6e1", 1.1); l.position.set(h.position.x, H + 0.14, 0); g.add(l); }
+          return h;
+        });
+        return { obj: g, tick: t => hangers.forEach((h, i) => { h.rotation.z = Math.sin(t * 1.3 + i) * 0.04; }) };
       }
 
       // ---------- builders ----------
@@ -966,15 +1113,15 @@
 
         landmarks() {
           const g = group();
-          const bb = bigBen(); bb.position.set(-0.6, 0, 0.12); g.add(bb);
-          const ef = eiffel(); ef.position.set(-0.02, 0, -0.2); g.add(ef);
-          const tb = towerBridge(); tb.position.set(0.5, 0, 0.14); g.add(tb);
-          return { obj: g };
+          const bb = bigBen(); bb.position.set(-0.68, 0, 0.12); g.add(bb);
+          const ef = eiffel(); ef.position.set(-0.1, 0, -0.2); g.add(ef);
+          const tb = towerBridge(); tb.obj.scale.setScalar(0.55); tb.obj.position.set(0.58, 0, 0.16); g.add(tb.obj);
+          return { obj: g, tick: tb.tick };
         },
         bigben() { return { obj: bigBen() }; },
         bigbenset() { return { obj: bigBenSet() }; },
         eiffel() { return { obj: eiffel() }; },
-        towerbridge() { return { obj: towerBridge() }; },
+        towerbridge() { return towerBridge(); },
 
         rubik() { return cubeN(3); },
         cube2() { return cubeN(2); },
@@ -1295,6 +1442,43 @@
           });
         },
 
+        hangerRack() { return rack([["shirt", 0xb5523b], ["pants", 0x3d4f7a], ["shirt", 0xe8dcc6]]); },
+        closet() {
+          return rack([["shirt", 0xb83a3a, "red"], ["shirt", 0xe2d3b5, "beige"], ["pants", 0x3f5f8a, "denim"], ["shirt", 0x6e1f2c, "burgundy"]], 2.1);
+        },
+        vibe() {
+          const g = group();
+          const bar = tex(1024, 160, (x, W, H) => {
+            x.fillStyle = "#f4f1e8"; x.fillRect(0, 0, W, H);
+            x.strokeStyle = "#2a2f36"; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+            x.fillStyle = "#2a2f36"; x.font = `60px ${MONO}`; x.fillText("cozy", 48, 102);
+            x.fillRect(200, 44, 5, 76);
+            x.fillRect(W - 260, 24, 230, 112);
+            x.fillStyle = "#f4f1e8"; x.font = `bold 52px ${MONO}`; x.fillText("Style", W - 222, 98);
+          });
+          const m = mat(0x2a2d33);
+          add(g, Bx(1.6, 0.25, 0.04), [m, m, m, m, texMat(bar), m], 0, 0.36, 0.15);
+          add(g, Bx(0.06, 0.24, 0.04), m, 0, 0.12, 0.13);
+          add(g, Bx(0.5, 0.03, 0.25), m, 0, 0.015, 0.13);
+          const sw = [0xb5523b, 0xd98e4a, 0xe8dcc6, 0x8c2f39, 0x6b4a2f, 0xc9a46e]
+            .map((c, i) => add(g, Bx(0.16, 0.16, 0.16), mat(c, { roughness: 0.8 }), -0.6 + i * 0.24, 0.95, -0.05));
+          const chip = label("warmth: cozy", GOLD_CSS, 1.3); chip.position.set(0, 1.28, 0); g.add(chip);
+          return { obj: g, tick: t => sw.forEach((b, i) => { b.position.y = 0.95 + Math.sin(t * 1.6 + i * 0.8) * 0.06; b.rotation.y = t * 0.6 + i; }) };
+        },
+        outfits() {
+          const g = group();
+          const sets = [[0xb5523b, 0x3d4f7a, 0x6b4a2f], [0xe8dcc6, 0x5b6b4a, 0x3a2a1f], [0x8c2f39, 0x2f3542, 0xd9c7a7]];
+          const cols = sets.map((o, i) => {
+            const c = group(); c.position.x = (i - 1) * 0.62; g.add(c);
+            const shirt = clothes("shirt", o[0]); shirt.position.set(0, 0.76, -0.005); c.add(shirt);
+            const pants = clothes("pants", o[1]); pants.position.set(0, 0.3, -0.025); c.add(pants);
+            for (const sx of [-1, 1]) add(c, Bx(0.09, 0.05, 0.16), mat(o[2], { roughness: 0.7 }), sx * 0.08, 0.025, 0.03);
+            const n = label(String(i + 1), "#8a8a85", 1.3); n.position.set(0, 1.12, 0); c.add(n);
+            return c;
+          });
+          return { obj: g, tick: t => cols.forEach((c, i) => { c.position.y = Math.max(0, Math.sin(t * 1.5 - i * 0.7)) * 0.05; }) };
+        },
+
         trophy() {
           const g = group();
           const gold = mat(0xd9b45a, { metalness: 0.75, roughness: 0.28, emissive: 0x2a1f05, side: THREE.DoubleSide });
@@ -1551,6 +1735,7 @@
         $("v-close").focus();
       }
       function closeViewer() {
+        $("lightbox").hidden = true;
         viewer.hidden = true;
         document.body.style.overflow = "";
         if (V) V.running = false;
@@ -1560,7 +1745,21 @@
       $("v-prev").addEventListener("click", () => V && V.show(V.idx - 1));
       $("v-next").addEventListener("click", () => V && V.show(V.idx + 1));
       viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+      const lb = $("lightbox"), lbImg = $("lb-img");
+      function openLightbox() {
+        lbImg.src = $("v-photo-a").href; lbImg.alt = $("v-photo-img").alt;
+        lb.hidden = false; $("lb-close").focus();
+      }
+      function closeLightbox() {
+        if (lb.hidden) return;
+        lb.hidden = true; $("v-photo-a").focus();
+      }
+      $("v-photo-a").addEventListener("click", e => { e.preventDefault(); openLightbox(); });
+      $("lb-close").addEventListener("click", closeLightbox);
+      lb.addEventListener("click", e => { if (e.target !== lbImg) closeLightbox(); });
+
       document.addEventListener("keydown", e => {
+        if (!lb.hidden) { if (e.key === "Escape") closeLightbox(); return; }
         if (viewer.hidden) return;
         if (e.key === "Escape") closeViewer();
         else if (e.key === "ArrowRight") V.show(V.idx + 1);
