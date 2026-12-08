@@ -299,13 +299,19 @@
           { model: "eiffel", title: "Eiffel Tower", text: "My model of the Paris tower: cardboard covered with white paper, the iron lattice drawn with a black marker." },
           { model: "towerbridge", title: "Tower Bridge", text: "My cardboard model of London's bridge: two towers joined by high walkways, with suspension cables holding the side spans." }
         ] },
-      { title: "Rubik's cubes", model: "rubik", sub: "Solves many kinds of puzzles", status: "done",
-        text: "Solve many different kinds of Rubik's cubes and twisty puzzles, not just the classic 3×3.",
+      { title: "Rubik's cubes", model: "rubik", sub: "My collection · 9 puzzles", status: "done",
+        text: "My twisty-puzzle collection: cubes from 2×2 up to 6×6, plus a Pyraminx, a Megaminx, a cylinder cube and a mirror cube.",
         parts: [
+          { model: "cubeShelf", title: "Collection", text: "All nine puzzles from my collection on one shelf." },
           { model: "cube2", title: "2×2", text: "The pocket cube: 8 corner pieces, no fixed centers." },
           { model: "rubik", title: "3×3", text: "The classic: about 43 quintillion possible positions." },
           { model: "cube4", title: "4×4", text: "No fixed centers, and parity cases that never happen on a 3×3." },
-          { model: "pyraminx", title: "Pyraminx", text: "A tetrahedron puzzle with four colored faces." }
+          { model: "cube5", title: "5×5", text: "Fixed centers again, but every center is a 3×3 block of 9 pieces to build first." },
+          { model: "cube6", title: "6×6", text: "No fixed centers: every face has a 4×4 block of centers, with the same parity cases as a 4×4." },
+          { model: "pyraminx", title: "Pyraminx", text: "The pyramid: a tetrahedron with four colored faces and tips that turn on their own." },
+          { model: "megaminx", title: "Megaminx", text: "A dodecahedron with 12 faces and 50 moving pieces." },
+          { model: "cylinder", title: "Cylinder", text: "A 3×3 shape mod: the same mechanism, cut into a cylinder." },
+          { model: "mirror", title: "Mirror cube", text: "A 3×3 where every piece has a different size and all stickers are silver: it is solved by shape, not color." }
         ] },
       { title: "Table tennis", model: "pingpong", sub: "Plays table tennis", status: "done",
         text: "I play table tennis — my sport outside of code.",
@@ -492,16 +498,21 @@
         add(p, Cy(0.055, 0.055, 0.08, 16), mat(0xe88a9a, { roughness: 0.8 }), 0, 0.51, 0);
         return { obj: g, tick: t => { p.position.y = 0.62 + Math.sin(t * 2.2) * 0.03; } };
       }
-      function cubeN(n) {
-        const g = group();
-        const cube = group(); cube.position.y = 0.74; cube.rotation.set(0.55, 0.75, 0); g.add(cube);
-        const top = group(); cube.add(top);
+      // ---------- twisty puzzles: each core is centered at the origin, about 0.86 across ----------
+      const CUBE_COL = { px: 0xb71234, nx: 0xff5800, py: 0xf5f5f0, ny: 0xffd500, pz: 0x009b48, nz: 0x0046ad };
+      const turnTop = top => t => {
+        const P = 2.6, ph = t % P, a = ph < 0.5 ? ease(ph / 0.5) : 1;
+        top.rotation.y = (Math.floor(t / P) + a) * Math.PI / 2;
+      };
+      // Full cube made of cubies; the top layer turns
+      function cubeCore(n) {
+        const cube = group(), top = group(); cube.add(top);
         const body = mat(0x111214, { roughness: 0.5 });
-        const col = { px: 0xb71234, nx: 0xff5800, py: 0xf5f5f0, ny: 0xffd500, pz: 0x009b48, nz: 0x0046ad };
-        const sm = {}; for (const k in col) sm[k] = mat(col[k], { roughness: 0.35 });
+        const sm = {}; for (const k in CUBE_COL) sm[k] = mat(CUBE_COL[k], { roughness: 0.35 });
         const step = 0.855 / n, s = step * 0.95, half = s / 2, off = (n - 1) / 2;
         const sg = Bx(step * 0.82, step * 0.82, 0.012), bg = Bx(s, s, s);
         for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+          if (i > 0 && i < n - 1 && j > 0 && j < n - 1 && k > 0 && k < n - 1) continue;
           const c = group(); c.position.set((i - off) * step, (j - off) * step, (k - off) * step);
           add(c, bg, body);
           if (i === n - 1) add(c, sg, sm.px, half, 0, 0, 0, Math.PI / 2, 0);
@@ -512,11 +523,152 @@
           if (k === 0) add(c, sg, sm.nz, 0, 0, -half);
           (j === n - 1 ? top : cube).add(c);
         }
-        return { obj: g, tick: t => {
-          const P = 2.6, ph = t % P, a = ph < 0.5 ? ease(ph / 0.5) : 1;
-          top.rotation.y = (Math.floor(t / P) + a) * Math.PI / 2;
-        } };
+        return { obj: cube, tick: turnTop(top) };
       }
+      // Light cube for the shelf: one body and instanced stickers (6 draw calls for stickers)
+      function cubeLite(n) {
+        const cube = group(), size = 0.855, step = size / n, off = (n - 1) / 2;
+        add(cube, Bx(size, size, size), mat(0x111214, { roughness: 0.5 }));
+        const sg = Bx(step * 0.82, step * 0.82, 0.012), m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+        const Z = new THREE.Vector3(0, 0, 1), one = new THREE.Vector3(1, 1, 1);
+        const faces = [["px", [1, 0, 0]], ["nx", [-1, 0, 0]], ["py", [0, 1, 0]], ["ny", [0, -1, 0]], ["pz", [0, 0, 1]], ["nz", [0, 0, -1]]];
+        for (const [k, dir] of faces) {
+          q.setFromUnitVectors(Z, new THREE.Vector3(...dir));
+          const im = new THREE.InstancedMesh(sg, mat(CUBE_COL[k], { roughness: 0.35 }), n * n);
+          let idx = 0;
+          for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
+            m4.compose(new THREE.Vector3((a - off) * step, (b - off) * step, size / 2 + 0.002).applyQuaternion(q), q, one);
+            im.setMatrixAt(idx++, m4);
+          }
+          cube.add(im);
+        }
+        return { obj: cube };
+      }
+      // Pyraminx resting on one face, apex up
+      function pyraminxCore() {
+        const p = group(), inner = group(); p.add(inner);
+        inner.quaternion.setFromUnitVectors(new THREE.Vector3(-1, -1, -1).normalize(), new THREE.Vector3(0, -1, 0));
+        const r = 0.36;
+        const V = [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]].map(v => new THREE.Vector3(...v).multiplyScalar(r));
+        add(inner, new THREE.TetrahedronGeometry(r * Math.sqrt(3) * 0.995), mat(0x111214, { roughness: 0.5 }));
+        const F = [[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]], cols = [0xb71234, 0x009b48, 0x0046ad, 0xffd500];
+        F.forEach(([ia, ib, ic], fi) => {
+          const A = V[ia], B = V[ib], C = V[ic], n = 3, pos = [];
+          const normal = A.clone().add(B).add(C).normalize();
+          const P = (i, j) => A.clone().add(B.clone().sub(A).multiplyScalar(i / n)).add(C.clone().sub(A).multiplyScalar(j / n));
+          const tri = (a, b, c) => {
+            const ce = a.clone().add(b).add(c).multiplyScalar(1 / 3);
+            for (const v of [a, b, c]) { const q = ce.clone().lerp(v, 0.84).addScaledVector(normal, 0.006); pos.push(q.x, q.y, q.z); }
+          };
+          for (let i = 0; i < n; i++) for (let j = 0; i + j < n; j++) {
+            tri(P(i, j), P(i + 1, j), P(i, j + 1));
+            if (i + j < n - 1) tri(P(i + 1, j), P(i + 1, j + 1), P(i, j + 1));
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          geo.computeVertexNormals();
+          add(inner, geo, mat(cols[fi], { roughness: 0.35, side: THREE.DoubleSide }));
+        });
+        return { obj: p };
+      }
+      // Megaminx: dodecahedron, every face split into a center, 5 edges and 5 corners
+      function megaminxCore() {
+        const p = group(), inner = group(); p.add(inner);
+        const phi = (1 + Math.sqrt(5)) / 2, sc = 0.25;
+        const DV = [];
+        for (const a of [-1, 1]) for (const b of [-1, 1]) {
+          for (const c of [-1, 1]) DV.push(new THREE.Vector3(a, b, c));
+          DV.push(new THREE.Vector3(0, a / phi, b * phi), new THREE.Vector3(a / phi, b * phi, 0), new THREE.Vector3(a * phi, 0, b / phi));
+        }
+        DV.forEach(v => v.multiplyScalar(sc));
+        const N = [];
+        for (const a of [-1, 1]) for (const b of [-1, 1])
+          N.push(new THREE.Vector3(0, a * phi, b), new THREE.Vector3(a * phi, b, 0), new THREE.Vector3(a, 0, b * phi));
+        inner.quaternion.setFromUnitVectors(N[0].clone().normalize(), new THREE.Vector3(0, -1, 0));
+        add(inner, new THREE.DodecahedronGeometry(Math.sqrt(3) * sc * 0.995), mat(0x111214, { roughness: 0.5 }));
+        const cols = [0xf5f5f0, 0x1f3fa8, 0xb71234, 0x009b48, 0xffd500, 0x7b3fa0, 0xe8d9a0, 0x8a8f96, 0x6ec6f0, 0xff7a00, 0xf28cb1, 0x9be04a];
+        N.forEach((nv, fi) => {
+          const n = nv.clone().normalize();
+          const vs = DV.map(v => ({ v, d: v.dot(n) })).sort((a, b) => b.d - a.d).slice(0, 5).map(o => o.v);
+          const C = vs.reduce((acc, v) => acc.add(v), new THREE.Vector3()).multiplyScalar(0.2);
+          const u = vs[0].clone().sub(C).normalize(), w = n.clone().cross(u);
+          const ang = v => { const d = v.clone().sub(C); return Math.atan2(d.dot(w), d.dot(u)); };
+          vs.sort((a, b) => ang(a) - ang(b));
+          const pos = [];
+          const poly = pts => {
+            const ce = pts.reduce((acc, q) => acc.add(q), new THREE.Vector3()).multiplyScalar(1 / pts.length);
+            const q = pts.map(v => ce.clone().lerp(v, 0.86).addScaledVector(n, 0.005));
+            for (let i = 1; i < q.length - 1; i++) pos.push(q[0].x, q[0].y, q[0].z, q[i].x, q[i].y, q[i].z, q[i + 1].x, q[i + 1].y, q[i + 1].z);
+          };
+          const Q = vs.map(v => C.clone().lerp(v, 0.5));
+          const along = (i, j) => vs[i].clone().lerp(vs[j], 0.34);
+          poly(Q);
+          for (let i = 0; i < 5; i++) {
+            const nx = (i + 1) % 5, pv = (i + 4) % 5;
+            poly([vs[i], along(i, nx), Q[i], along(i, pv)]);
+            poly([along(i, nx), along(nx, i), Q[nx], Q[i]]);
+          }
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+          geo.computeVertexNormals();
+          add(inner, geo, mat(cols[fi], { roughness: 0.35, side: THREE.DoubleSide }));
+        });
+        return { obj: p };
+      }
+      // Cylinder cube: three layers, 3×3 grid on the caps, colored quadrants on the round side
+      function cylinderCore() {
+        const p = group();
+        const R = 0.42, L = 0.28, body = mat(0x111214, { roughness: 0.5 });
+        const cap = color => texMat(tex(256, 256, (x, w, h) => {
+          x.fillStyle = "#111214"; x.fillRect(0, 0, w, h);
+          x.save(); x.beginPath(); x.arc(128, 128, 122, 0, 7); x.clip();
+          x.fillStyle = color;
+          const cut = [-128, -44, 44, 128];
+          for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++)
+            x.fillRect(128 + cut[a] + 5, 128 + cut[b] + 5, cut[a + 1] - cut[a] - 10, cut[b + 1] - cut[b] - 10);
+          x.restore();
+        }));
+        const sideCols = [CUBE_COL.pz, CUBE_COL.px, CUBE_COL.nz, CUBE_COL.nx];
+        const cols = [[-45, -21], [-21, 21], [21, 45]].map(([a, b]) => [a * Math.PI / 180, b * Math.PI / 180]);
+        const gap = 0.035;
+        const layers = [0, 1, 2].map(j => {
+          const l = group(); l.position.y = (j - 1) * L; p.add(l);
+          add(l, Cy(R, R, L * 0.96, 48), body);
+          sideCols.forEach((c, qi) => {
+            const m = mat(c, { roughness: 0.35, side: THREE.DoubleSide });
+            for (const [a, b] of cols)
+              add(l, new THREE.CylinderGeometry(R + 0.004, R + 0.004, L * 0.8, 8, 1, true, qi * Math.PI / 2 + a + gap, b - a - 2 * gap), m);
+          });
+          return l;
+        });
+        add(layers[2], new THREE.CircleGeometry(R * 0.99, 48), cap("#f5f5f0"), 0, L * 0.48 + 0.002, 0, -Math.PI / 2, 0, 0);
+        add(layers[0], new THREE.CircleGeometry(R * 0.99, 48), cap("#ffd500"), 0, -L * 0.48 - 0.002, 0, Math.PI / 2, 0, 0);
+        return { obj: p, tick: turnTop(layers[2]) };
+      }
+      // Mirror cube: every layer a different thickness, all silver; the top layer turns around the core
+      function mirrorCore() {
+        const cube = group();
+        const silver = mat(0xf2f4f7, { metalness: 0.3, roughness: 0.18, emissive: 0x3a3d42 });
+        const span = a => { const tot = a.reduce((x, v) => x + v, 0); let q = -tot / 2; return a.map(v => { const lo = q; q += v; return [lo, q]; }); };
+        const X = span([0.2, 0.3, 0.36]), Y = span([0.34, 0.29, 0.23]), Zs = span([0.24, 0.3, 0.32]);
+        const mid = r => (r[0] + r[1]) / 2;
+        const cx = mid(X[1]), cz = mid(Zs[1]);
+        const top = group(); top.position.set(cx, 0, cz); cube.add(top);
+        const g = 0.012;
+        for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) {
+          if (i === 1 && j === 1 && k === 1) continue;
+          const m = new THREE.Mesh(Bx(X[i][1] - X[i][0] - g, Y[j][1] - Y[j][0] - g, Zs[k][1] - Zs[k][0] - g), silver);
+          if (j === 2) { m.position.set(mid(X[i]) - cx, mid(Y[j]), mid(Zs[k]) - cz); top.add(m); }
+          else { m.position.set(mid(X[i]), mid(Y[j]), mid(Zs[k])); cube.add(m); }
+        }
+        return { obj: cube, tick: turnTop(top) };
+      }
+      // Builders show a core lifted and tilted toward the camera
+      function showPuzzle(core, y = 0.74, rx = 0.55, ry = 0.75, spin = 0) {
+        const g = group(), o = core.obj; o.position.y = y; o.rotation.set(rx, ry, 0); g.add(o);
+        return { obj: g, tick: t => { if (core.tick) core.tick(t); if (spin) o.rotation.y = ry + t * spin; } };
+      }
+      const cubeN = n => showPuzzle(cubeCore(n));
       function paddle() {
         const pad = group();
         add(pad, Cy(0.2, 0.2, 0.015, 40), mat(0xc8102e, { roughness: 0.7 }), 0, 0, 0.009, Math.PI / 2, 0, 0);
@@ -1126,30 +1278,28 @@
         rubik() { return cubeN(3); },
         cube2() { return cubeN(2); },
         cube4() { return cubeN(4); },
-        pyraminx() {
-          const g = group(); const p = group(); p.position.y = 0.6; p.rotation.set(-0.6, 0.4, 0); g.add(p);
-          const r = 0.42;
-          const V = [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]].map(v => new THREE.Vector3(...v).multiplyScalar(r));
-          add(p, new THREE.TetrahedronGeometry(r * Math.sqrt(3) * 0.995), mat(0x111214, { roughness: 0.5 }));
-          const F = [[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]], cols = [0xb71234, 0x009b48, 0x0046ad, 0xffd500];
-          F.forEach(([ia, ib, ic], fi) => {
-            const A = V[ia], B = V[ib], C = V[ic], n = 3, pos = [];
-            const normal = A.clone().add(B).add(C).normalize();
-            const P = (i, j) => A.clone().add(B.clone().sub(A).multiplyScalar(i / n)).add(C.clone().sub(A).multiplyScalar(j / n));
-            const tri = (a, b, c) => {
-              const ce = a.clone().add(b).add(c).multiplyScalar(1 / 3);
-              for (const v of [a, b, c]) { const q = ce.clone().lerp(v, 0.84).addScaledVector(normal, 0.006); pos.push(q.x, q.y, q.z); }
-            };
-            for (let i = 0; i < n; i++) for (let j = 0; i + j < n; j++) {
-              tri(P(i, j), P(i + 1, j), P(i, j + 1));
-              if (i + j < n - 1) tri(P(i + 1, j), P(i + 1, j + 1), P(i, j + 1));
-            }
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-            geo.computeVertexNormals();
-            add(p, geo, mat(cols[fi], { roughness: 0.35, side: THREE.DoubleSide }));
-          });
-          return { obj: g, tick: t => { p.rotation.y = 0.4 + t * 0.35; } };
+        cube5() { return cubeN(5); },
+        cube6() { return cubeN(6); },
+        pyraminx() { return showPuzzle(pyraminxCore(), 0.6, 0.25, 0, 0.35); },
+        megaminx() { return showPuzzle(megaminxCore(), 0.7, 0.35, 0, 0.3); },
+        cylinder() { return showPuzzle(cylinderCore(), 0.7, 0.4, 0.5); },
+        mirror() { return showPuzzle(mirrorCore(), 0.74, 0.45, 0.7); },
+        cubeShelf() {
+          const g = group();
+          const wood = mat(0x5a4632, { roughness: 0.8 });
+          add(g, Bx(2.4, 0.12, 0.52), wood, 0, 0.06, 0.26);
+          add(g, Bx(2.4, 0.42, 0.52), wood, 0, 0.21, -0.26);
+          const S = 0.4;
+          const place = (core, x, top, z, ry) => {
+            const o = core.obj; o.scale.setScalar(S * (core.big || 1)); o.rotation.y = ry;
+            const b = new THREE.Box3().setFromObject(o);
+            o.position.set(x, top - b.min.y + 0.002, z); g.add(o);
+          };
+          [cubeLite(2), cubeLite(3), mirrorCore(), pyraminxCore(), cylinderCore()]
+            .forEach((c, i) => place(c, (i - 2) * 0.46, 0.12, 0.26, 0.5));
+          [cubeLite(4), cubeLite(5), cubeLite(6), Object.assign(megaminxCore(), { big: 1.25 })]
+            .forEach((c, i) => place(c, (i - 1.5) * 0.52, 0.42, -0.26, 0.5));
+          return { obj: g };
         },
 
         pingpong() {
