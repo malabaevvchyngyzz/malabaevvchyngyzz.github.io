@@ -759,22 +759,75 @@
         mesh.add(e);
         return mesh;
       }
+      // Square sections lofted bottom to top; one marker tile across each face, tiles kept roughly square
+      function loftGeo(rings) {
+        const pos = [], uv = [];
+        for (let i = 0; i < rings.length - 1; i++) {
+          const a = rings[i], b = rings[i + 1];
+          const ca = [[a.x0, a.z0], [a.x1, a.z0], [a.x1, a.z1], [a.x0, a.z1]];
+          const cb = [[b.x0, b.z0], [b.x1, b.z0], [b.x1, b.z1], [b.x0, b.z1]];
+          const wa = Math.abs(a.x1 - a.x0), wb = Math.abs(b.x1 - b.x0);
+          const tu = 2, tv = Math.max(1, Math.round((b.y - a.y) / ((wa + wb) / 2 / tu)));
+          for (let k = 0; k < 4; k++) {
+            const k2 = (k + 1) % 4;
+            const p00 = [ca[k][0], a.y, ca[k][1]], p10 = [ca[k2][0], a.y, ca[k2][1]];
+            const p01 = [cb[k][0], b.y, cb[k][1]], p11 = [cb[k2][0], b.y, cb[k2][1]];
+            pos.push(...p00, ...p10, ...p11, ...p00, ...p11, ...p01);
+            uv.push(0, 0, tu, 0, tu, tv, 0, 0, tu, tv, 0, tv);
+          }
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+        g.computeVertexNormals();
+        return g;
+      }
+      // Eiffel Tower: four curved legs on great arches, two platforms, one tapering shaft, lantern and antenna
       function eiffel() {
         const ef = group();
-        const white = mat(0xf4f3ef, { roughness: 0.85 });
-        const legM = markerLattice(1, 4);
-        for (const sx of [-1, 1]) for (const sz of [-1, 1])
-          markerEdges(add(ef, Bx(0.07, 0.42, 0.07), legM, sx * 0.2, 0.19, sz * 0.2, -sz * 0.32, 0, sx * 0.32));
-        const arch = Tor(0.15, 0.016, 6, 20, Math.PI), ink = mat(0x151515, { roughness: 0.6 });
-        add(ef, arch, ink, 0, 0.04, 0.17);
-        add(ef, arch, ink, 0, 0.04, -0.17);
-        add(ef, arch, ink, 0.17, 0.04, 0, 0, Math.PI / 2, 0);
-        add(ef, arch, ink, -0.17, 0.04, 0, 0, Math.PI / 2, 0);
-        markerEdges(add(ef, Bx(0.36, 0.035, 0.36), white, 0, 0.4, 0));
-        markerEdges(add(ef, Cy(0.07, 0.15, 0.42, 4), markerLattice(4, 3), 0, 0.62, 0, 0, Math.PI / 4, 0));
-        markerEdges(add(ef, Bx(0.15, 0.03, 0.15), white, 0, 0.84, 0));
-        markerEdges(add(ef, Cy(0.012, 0.065, 0.62, 4), markerLattice(4, 6), 0, 1.16, 0, 0, Math.PI / 4, 0));
-        add(ef, Cy(0.004, 0.008, 0.16, 6), ink, 0, 1.55, 0);
+        const white = mat(0xf4f3ef, { roughness: 0.85, side: THREE.DoubleSide });
+        const ink = mat(0x151515, { roughness: 0.6 });
+        const lat = markerLattice(1, 1); lat.side = THREE.DoubleSide;
+        const rail = markerLattice(8, 1), railS = markerLattice(5, 1);
+        const lineM = new THREE.LineBasicMaterial({ color: 0x151515 });
+        // legs: y, outer half-width W, leg width L
+        const LEG = [[0, .32, .13], [.07, .285, .12], [.14, .255, .11], [.21, .226, .102], [.28, .2, .095],
+                     [.35, .174, .09], [.42, .15, .085], [.49, .128, .084], [.56, .108, .09]];
+        for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+          const rings = LEG.map(([y, W, L]) => ({ y, x0: sx * (W - L), x1: sx * W, z0: sz * (W - L), z1: sz * W }));
+          markerEdges(add(ef, loftGeo(rings), lat));
+        }
+        // shaft from the second floor to the third
+        const SH = [[.56, .1], [.69, .085], [.82, .072], [.95, .061], [1.08, .051], [1.21, .042], [1.34, .034]];
+        markerEdges(add(ef, loftGeo(SH.map(([y, W]) => ({ y, x0: -W, x1: W, z0: -W, z1: W }))), lat));
+        // great arches on all four sides, leaning with the legs
+        const arch = new THREE.Shape();
+        arch.moveTo(0.185, 0);
+        arch.absellipse(0, 0, 0.185, 0.25, 0, Math.PI, false);
+        arch.lineTo(-0.15, 0);
+        arch.absellipse(0, 0, 0.15, 0.21, Math.PI, 0, true);
+        arch.closePath();
+        const archGeo = new THREE.ShapeGeometry(arch, 24);
+        const spokes = [];
+        for (let a = 10; a < 180; a += 10) {
+          const r = a * Math.PI / 180;
+          spokes.push(0.15 * Math.cos(r), 0.21 * Math.sin(r), 0, 0.185 * Math.cos(r), 0.25 * Math.sin(r), 0);
+        }
+        const spokeGeo = new THREE.BufferGeometry();
+        spokeGeo.setAttribute("position", new THREE.Float32BufferAttribute(spokes, 3));
+        const lean = Math.atan((0.32 - 0.2) / 0.28);
+        for (let k = 0; k < 4; k++) {
+          const side = group(); side.rotation.y = k * Math.PI / 2; ef.add(side);
+          const a = markerEdges(add(side, archGeo, white, 0, 0, 0.308, -lean, 0, 0));
+          a.add(new THREE.LineSegments(spokeGeo, lineM));
+        }
+        // first and second floor platforms with lattice railings, third floor lantern
+        markerEdges(add(ef, Bx(0.5, 0.045, 0.5), [rail, rail, white, white, rail, rail], 0, 0.28, 0));
+        markerEdges(add(ef, Bx(0.27, 0.032, 0.27), [railS, railS, white, white, railS, railS], 0, 0.56, 0));
+        markerEdges(add(ef, Bx(0.1, 0.05, 0.1), [markerLattice(2, 1), markerLattice(2, 1), white, white, markerLattice(2, 1), markerLattice(2, 1)], 0, 1.365, 0));
+        markerEdges(add(ef, Cy(0.028, 0.045, 0.07, 4), white, 0, 1.425, 0, 0, Math.PI / 4, 0));
+        markerEdges(add(ef, Cy(0.014, 0.02, 0.05, 8), white, 0, 1.485, 0));
+        add(ef, Cy(0.004, 0.008, 0.13, 6), ink, 0, 1.575, 0);
         return ef;
       }
       // Tower Bridge in cardboard: wide side spans, high walkways, opening bascules, chains with hangers
@@ -1272,7 +1325,7 @@
         },
         bigben() { return { obj: bigBen() }; },
         bigbenset() { return { obj: bigBenSet() }; },
-        eiffel() { return { obj: eiffel() }; },
+        eiffel() { return { obj: eiffel(), fitH: 2.0 }; },
         towerbridge() { return towerBridge(); },
 
         rubik() { return cubeN(3); },
@@ -1814,7 +1867,7 @@
           const obj = built.obj;
           obj.updateMatrixWorld(true);
           const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
-          const k = Math.min(1.6 / size.y, 2.3 / size.x, 2.0 / size.z);
+          const k = Math.min((built.fitH || 1.6) / size.y, 2.3 / size.x, 2.0 / size.z);
           obj.scale.setScalar(k);
           obj.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k);
           const wrap = new THREE.Group(); wrap.add(obj); spin.add(wrap);
