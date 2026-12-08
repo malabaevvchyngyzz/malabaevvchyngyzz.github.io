@@ -130,7 +130,7 @@
         <span class="goal"><i></i>in progress</span>
       </div>
       <div class="detail" id="detail" aria-live="polite">
-        <span class="k done">select a card</span>
+        <span class="k done">select a model</span>
         <h3>What I've built and where I'm heading</h3>
         <p>Each model is one milestone. Green — done. Gold outline — working on it now.</p>
       </div>
@@ -233,7 +233,7 @@
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-      const LOOK = new THREE.Vector3(0, -0.1, 0);
+      const LOOK = new THREE.Vector3(0, -0.45, 0);
 
       scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1d22, 1.1));
       const key = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -625,7 +625,7 @@
         const w = stage.clientWidth, h = stage.clientHeight;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
-        camera.position.set(0, 2.0, (w < 520 ? 7.6 : 5.4) + R);
+        camera.position.set(0, 2.1, (w < 520 ? 8.6 : 6.3) + R);
         camera.lookAt(LOOK);
         camera.updateProjectionMatrix();
       }
