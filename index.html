@@ -92,6 +92,7 @@
     .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
     .legend .done i { background: var(--accent); }
     .legend .goal i { border: 1px solid #d9b45a; }
+    .legend .focus i { background: #6aa8ff; transform: rotate(45deg) scale(0.8); }
     .detail {
       min-height: 84px;
       margin-top: 16px;
@@ -102,6 +103,7 @@
     .detail .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; }
     .detail .k.done { color: var(--accent); }
     .detail .k.goal { color: #d9b45a; }
+    .detail .k.focus { color: #6aa8ff; }
     .detail h3 { font-family: Georgia, serif; font-weight: 400; font-size: 22px; margin: 4px 0 6px; }
     .detail p { color: var(--muted); }
     .detail a { display: inline-block; margin-top: 8px; }
@@ -134,6 +136,7 @@
     .v-panel .k { font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; }
     .v-panel .k.done { color: var(--accent); }
     .v-panel .k.goal { color: #d9b45a; }
+    .v-panel .k.focus { color: #6aa8ff; }
     .v-panel h3 { font-family: Georgia, serif; font-weight: 400; font-size: 28px; margin: 2px 0 0; }
     .v-stage {
       position: relative;
@@ -164,6 +167,7 @@
     .v-tabs button:hover, .v-tabs button:focus-visible { color: var(--fg); outline: none; border-color: var(--muted); }
     .v-tabs button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
     .v-panel.goal .v-tabs button.on { background: #d9b45a; border-color: #d9b45a; }
+    .v-panel.focus .v-tabs button.on { background: #6aa8ff; border-color: #6aa8ff; }
     .v-panel h4 { font-family: Georgia, serif; font-weight: 400; font-size: 21px; margin: 16px 0 6px; }
     .v-panel p { color: var(--muted); font-size: 14px; max-width: 640px; }
     .v-panel .v-link { display: inline-block; margin-top: 10px; font-size: 14px; }
@@ -188,6 +192,7 @@
       <div class="legend" aria-hidden="true">
         <span class="done"><i></i>achieved</span>
         <span class="goal"><i></i>in progress</span>
+        <span class="focus"><i></i>focus · projects · links</span>
       </div>
       <div class="detail" id="detail" aria-live="polite">
         <span class="k done">select a model</span>
@@ -197,31 +202,6 @@
       <ul class="fallback" id="fallback"></ul>
     </section>
 
-    <section>
-      <h2>Focus</h2>
-      <ul>
-        <li class="row"><span>Algorithms &amp; competitive programming</span><span class="tag">C++</span></li>
-        <li class="row"><span>Machine learning &amp; AI</span><span class="tag">learning</span></li>
-        <li class="row"><span>Web &amp; apps</span><span class="tag">Python · Flask · Swift</span></li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Projects</h2>
-      <ul>
-        <li class="row">
-          <a href="https://firstscene.dpdns.org">First Scene</a>
-          <span class="tag">website · Flask + SQLite</span>
-        </li>
-      </ul>
-    </section>
-
-    <section>
-      <h2>Links</h2>
-      <ul>
-        <li class="row"><a href="https://github.com/malabaevvchyngyzz">GitHub</a><span class="tag">@malabaevvchyngyzz</span></li>
-      </ul>
-    </section>
 
     <footer>chyngyzmalabaev.dpdns.org</footer>
   </main>
@@ -244,7 +224,7 @@
   </div>
 
   <script>
-    // ---- Edit this list to add achievements. status: "done" or "goal". ----
+    // ---- Edit this list to add achievements. status: "done", "goal" or "focus". ----
     window.ACHIEVEMENTS = [
       { title: "Competitive programming", model: "code", sub: "Olympiad participant · C++", status: "done",
         text: "Started with C++ and algorithmic olympiads — the base for everything else I build.",
@@ -292,6 +272,27 @@
           { model: "pingpong", title: "Rally", text: "Fast exchanges: reflexes, spin and placement." },
           { model: "paddle", title: "Paddle", text: "Red and black rubber on the two sides, made to put spin on the ball." }
         ] },
+      { title: "Machine learning & AI", model: "neural", sub: "Learning", status: "focus",
+        text: "Where I'm heading: understanding how models learn, from the math to the code.",
+        parts: [
+          { model: "neural", title: "Neural networks", text: "Layers of simple units. Signals flow forward, errors flow back and adjust the weights." },
+          { model: "training", title: "Training", text: "Training means minimising a loss: every step moves the weights a little downhill." },
+          { model: "clusters", title: "Data", text: "It all starts with data: two classes of points and the boundary a model learns between them." }
+        ] },
+      { title: "Web & apps", model: "web", sub: "Python · Flask · Swift", status: "focus",
+        text: "Building for the browser and for the phone.",
+        parts: [
+          { model: "web", title: "Web", text: "Websites in Python with Flask, like First Scene." },
+          { model: "database", title: "Backend", text: "Flask on the server, SQLite for the data." },
+          { model: "phone", title: "Swift", text: "Apps for iPhone, written in Swift." }
+        ] },
+      { title: "GitHub", model: "gitgraph", sub: "@malabaevvchyngyzz", status: "focus",
+        text: "My code lives on GitHub, including this site.",
+        link: "https://github.com/malabaevvchyngyzz",
+        parts: [
+          { model: "gitgraph", title: "Repositories", text: "Commits, branches and merges: every change to this site is a commit." },
+          { model: "globe", title: "GitHub Pages", text: "This site is hosted for free with GitHub Pages." }
+        ] },
       { title: "IELTS", model: "book", status: "goal",
         parts: [
           { model: "headphones", title: "Listening", text: "4 recordings, 40 questions." },
@@ -320,7 +321,11 @@
         var li = document.createElement("li");
         li.className = "row";
         li.innerHTML = "<span></span><span class='tag'></span>";
-        li.firstChild.textContent = (a.status === "done" ? "✓ " : "→ ") + a.title;
+        var mark = { done: "✓ ", goal: "→ ", focus: "◆ " }[a.status] || "";
+        if (a.link) {
+          var l = document.createElement("a"); l.href = a.link; l.textContent = a.title;
+          li.firstChild.textContent = mark; li.firstChild.appendChild(l);
+        } else li.firstChild.textContent = mark + a.title;
         li.lastChild.textContent = a.sub || "";
         ul.appendChild(li);
       });
@@ -344,7 +349,13 @@
     }
 
     const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-    const ACCENT = 0x00d084, GOLD = 0xd9b45a;
+    const ACCENT = 0x00d084, GOLD = 0xd9b45a, BLUE = 0x6aa8ff;
+    const ST = {
+      done:  { hex: ACCENT, css: "#00d084", tag: "✓ ACHIEVED",    word: "achieved" },
+      goal:  { hex: GOLD,   css: "#d9b45a", tag: "→ IN PROGRESS", word: "in progress" },
+      focus: { hex: BLUE,   css: "#6aa8ff", tag: "◆ FOCUS",       word: "focus" }
+    };
+    const statusOf = a => ST[a.status] || ST.done;
     const MONO = "ui-monospace, Consolas, monospace";
     const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -898,6 +909,115 @@
           return { obj: g };
         },
 
+        neural() {
+          const g = group();
+          const layers = [3, 4, 4, 2], nodes = [];
+          layers.forEach((n, l) => {
+            nodes.push([]);
+            for (let i = 0; i < n; i++)
+              nodes[l].push(add(g, new THREE.SphereGeometry(0.07, 20, 14), mat(0x3a4a66, { emissive: 0x000000 }), -0.75 + l * 0.5, 0.75 + (i - (n - 1) / 2) * 0.32, 0));
+          });
+          const edgeM = mat(0x2c3340);
+          for (let l = 0; l < layers.length - 1; l++) for (const a of nodes[l]) for (const b of nodes[l + 1])
+            beam(g, a.position.toArray(), b.position.toArray(), edgeM, 0.006);
+          return { obj: g, tick: t => {
+            const w = (t * 1.6) % (layers.length + 1.5);
+            nodes.forEach((L, l) => L.forEach(n => {
+              const on = Math.abs(w - l) < 0.6;
+              n.material.color.setHex(on ? BLUE : 0x3a4a66);
+              n.material.emissive.setHex(on ? 0x16305a : 0x000000);
+              n.scale.setScalar(on ? 1.25 : 1);
+            }));
+          } };
+        },
+
+        training() {
+          const g = group();
+          const f = (x, z) => 0.12 + 0.9 * (x * x + z * z);
+          const geo = new THREE.PlaneGeometry(1.6, 1.6, 32, 32); geo.rotateX(-Math.PI / 2);
+          const p = geo.attributes.position;
+          for (let i = 0; i < p.count; i++) p.setY(i, f(p.getX(i), p.getZ(i)));
+          geo.computeVertexNormals();
+          add(g, geo, mat(0x1b2a44, { roughness: 0.6, side: THREE.DoubleSide }));
+          add(g, geo.clone(), basic(BLUE, { wireframe: true, transparent: true, opacity: 0.35 }));
+          const ball = add(g, new THREE.SphereGeometry(0.06, 20, 14), basic(0xffffff));
+          return { obj: g, tick: t => {
+            const u = (t * 0.25) % 1.3, s = 1 - Math.min(u, 1), e = Math.pow(s, 1.5);
+            const x = 0.68 * e * Math.cos(5 * (1 - s)), z = 0.68 * e * Math.sin(5 * (1 - s));
+            ball.position.set(x, f(x, z) + 0.06, z);
+          } };
+        },
+
+        clusters() {
+          const g = group();
+          let seed = 3;
+          const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+          const sg = new THREE.SphereGeometry(0.035, 12, 8), mA = basic(BLUE), mB = basic(GOLD);
+          for (let i = 0; i < 60; i++) {
+            const a = i % 2 === 0, c = a ? [-0.35, 0.98, 0] : [0.35, 0.48, 0];
+            add(g, sg, a ? mA : mB, c[0] + (rnd() - 0.5) * 0.55, c[1] + (rnd() - 0.5) * 0.55, (rnd() - 0.5) * 0.55);
+          }
+          const plane = add(g, new THREE.PlaneGeometry(1.3, 1.1), basic(0xe8e6e1, { transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }), 0, 0.73, 0);
+          plane.lookAt(0.7, 0.73 - 0.45, 0);
+          return { obj: g, tick: t => { plane.material.opacity = 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(t * 2)); } };
+        },
+
+        web() {
+          const g = group();
+          const w = group(); w.position.y = 0.64; w.rotation.x = -0.08; g.add(w);
+          const page = tex(512, 340, (x, W, H) => {
+            x.fillStyle = "#f4f5f7"; x.fillRect(0, 0, W, H);
+            x.fillStyle = "#2a2f36"; x.fillRect(0, 0, W, 34);
+            ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(20 + i * 20, 17, 6, 0, 7); x.fill(); });
+            x.fillStyle = "#3a3f47"; x.fillRect(90, 10, 300, 14);
+            x.fillStyle = "#0e0f11"; x.fillRect(0, 34, W, 110);
+            x.fillStyle = "#00d084"; x.font = `bold 30px ${MONO}`; x.fillText("Hello, web", 28, 100);
+            for (let i = 0; i < 3; i++) {
+              x.fillStyle = "#ffffff"; x.fillRect(24 + i * 160, 164, 144, 156);
+              x.fillStyle = "#d6d9de"; x.fillRect(36 + i * 160, 178, 120, 62);
+              x.fillStyle = "#9aa0a8"; x.fillRect(36 + i * 160, 254, 100, 8); x.fillRect(36 + i * 160, 272, 80, 8);
+            }
+          });
+          add(w, Bx(1.42, 0.96, 0.03), mat(0x1c1f24, { metalness: 0.4, roughness: 0.4 }));
+          add(w, new THREE.PlaneGeometry(1.36, 0.9), basic(0xffffff, { map: page }), 0, 0, 0.016);
+          add(g, Bx(0.08, 0.18, 0.06), mat(0x2a2d33), 0, 0.09, -0.03);
+          add(g, Bx(0.5, 0.03, 0.3), mat(0x2a2d33), 0, 0.015, 0);
+          return { obj: g, tick: t => { w.position.y = 0.64 + Math.sin(t) * 0.025; } };
+        },
+
+        phone() {
+          const g = group();
+          const p = group(); p.position.y = 0.78; p.rotation.set(-0.1, 0, 0.1); g.add(p);
+          const scr = tex(240, 500, (x, W, H) => {
+            x.fillStyle = "#0e0f11"; x.fillRect(0, 0, W, H);
+            x.fillStyle = "#e8e6e1"; x.font = "bold 24px Segoe UI, sans-serif"; x.fillText("9:41", 22, 42);
+            const cols = ["#00d084", "#6aa8ff", "#d9b45a", "#ff6b6b", "#a78bfa", "#5ad1c8", "#f2c230", "#e8e6e1", "#ff9f43", "#2f6b55", "#54a0ff", "#c8102e"];
+            cols.forEach((c, i) => { x.fillStyle = c; x.fillRect(26 + (i % 3) * 70, 90 + Math.floor(i / 3) * 82, 52, 52); });
+            x.fillStyle = "#3a3f47"; x.fillRect(70, 470, 100, 6);
+          });
+          add(p, Bx(0.5, 1.02, 0.05), mat(0x1c1f24, { metalness: 0.6, roughness: 0.3 }));
+          add(p, new THREE.PlaneGeometry(0.46, 0.96), basic(0xffffff, { map: scr }), 0, 0, 0.026);
+          return { obj: g, tick: t => { p.rotation.y = Math.sin(t * 0.8) * 0.3; } };
+        },
+
+        gitgraph() {
+          const g = group();
+          const mainP = [], brP = [[-0.25, 0.95, 0], [0, 0.95, 0], [0.25, 0.95, 0]];
+          for (let i = 0; i < 7; i++) mainP.push([-0.75 + i * 0.25, 0.5, 0]);
+          const lineM = mat(0x3a3f47);
+          for (let i = 0; i < 6; i++) beam(g, mainP[i], mainP[i + 1], lineM, 0.018);
+          beam(g, mainP[1], brP[0], lineM, 0.018); beam(g, brP[0], brP[1], lineM, 0.018);
+          beam(g, brP[1], brP[2], lineM, 0.018); beam(g, brP[2], mainP[5], lineM, 0.018);
+          const all = [...mainP.map(p => [p, BLUE]), ...brP.map(p => [p, ACCENT])].sort((a, b) => a[0][0] - b[0][0]);
+          const dots = all.map(([p, c]) => { const m = add(g, new THREE.SphereGeometry(0.075, 20, 14), mat(c, { emissive: c === BLUE ? 0x0d2240 : 0x003322 }), ...p); m.userData.c = c; return m; });
+          const lb = label("main", "#6aa8ff"); lb.position.set(-0.75, 0.3, 0); g.add(lb);
+          const lb2 = label("feature", "#00d084"); lb2.position.set(0, 1.15, 0); g.add(lb2);
+          return { obj: g, tick: t => {
+            const n = Math.floor((t * 2) % (dots.length + 4));
+            dots.forEach((d, i) => { d.visible = i < n; d.scale.setScalar(i === n - 1 ? 1.35 : 1); });
+          } };
+        },
+
         trophy() {
           const g = group();
           const gold = mat(0xd9b45a, { metalness: 0.75, roughness: 0.28, emissive: 0x2a1f05, side: THREE.DoubleSide });
@@ -992,13 +1112,13 @@
 
       // Name plate under each model
       function labelTex(a) {
-        const done = a.status === "done";
+        const S = statusOf(a);
         const c = document.createElement("canvas"); c.width = 640; c.height = 190;
         const g = c.getContext("2d"), W = 640, H = 190;
         g.fillStyle = "rgba(14,15,17,0.9)"; g.fillRect(0, 0, W, H);
-        g.lineWidth = 6; g.strokeStyle = done ? "#00d084" : "#d9b45a"; g.strokeRect(3, 3, W - 6, H - 6);
-        g.fillStyle = done ? "#00d084" : "#d9b45a"; g.font = `600 24px ${MONO}`;
-        g.fillText(done ? "✓ ACHIEVED" : "→ IN PROGRESS", 30, 46);
+        g.lineWidth = 6; g.strokeStyle = S.css; g.strokeRect(3, 3, W - 6, H - 6);
+        g.fillStyle = S.css; g.font = `600 24px ${MONO}`;
+        g.fillText(S.tag, 30, 46);
         let size = 54;
         g.font = `${size}px Georgia, serif`;
         while (g.measureText(a.title).width > W - 60 && size > 30) { size -= 2; g.font = `${size}px Georgia, serif`; }
@@ -1017,7 +1137,7 @@
       // Ring of pedestals
       const ring = new THREE.Group();
       scene.add(ring);
-      const R = Math.max(3.4, items.length * 2.45 / (Math.PI * 2));
+      const R = Math.max(3.4, items.length * 2.3 / (Math.PI * 2));
       const pedGeo = new THREE.CylinderGeometry(0.85, 0.92, 0.12, 64), rimGeo = new THREE.TorusGeometry(0.86, 0.014, 8, 96);
       const pedMat = new THREE.MeshStandardMaterial({ color: 0x16181c, roughness: 0.7, metalness: 0.3 });
       const holders = [], ticks = [];
@@ -1028,7 +1148,7 @@
         h.rotation.y = angle;
         ring.add(h);
         const ped = new THREE.Mesh(pedGeo, pedMat); ped.position.y = 0.06; h.add(ped);
-        const rimM = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({ color: a.status === "done" ? ACCENT : GOLD }));
+        const rimM = new THREE.Mesh(rimGeo, new THREE.MeshBasicMaterial({ color: statusOf(a).hex }));
         rimM.position.y = 0.12; rimM.rotation.x = Math.PI / 2; h.add(rimM);
         const lift = new THREE.Group(); lift.position.y = 0.12; h.add(lift);
         const built = (kit[a.model] || kit.globe)();
@@ -1083,7 +1203,7 @@
           [...vTabs.children].forEach((b, i) => { b.classList.toggle("on", i === j); b.setAttribute("aria-selected", i === j); });
           $("v-part").textContent = p.title;
           $("v-text").textContent = p.text || "";
-          rimMat.color.setHex(a.status === "done" ? ACCENT : GOLD);
+          rimMat.color.setHex(statusOf(a).hex);
         };
 
         st.resize = () => {
@@ -1118,7 +1238,7 @@
         V.item = a;
         lastFocus = document.activeElement;
         vPanel.className = "v-panel " + a.status;
-        const tag = $("v-tag"); tag.className = "k " + a.status; tag.textContent = a.status === "done" ? "achieved" : "in progress";
+        const tag = $("v-tag"); tag.className = "k " + a.status; tag.textContent = statusOf(a).word;
         $("v-title").textContent = a.title;
         vTabs.innerHTML = "";
         vTabs.setAttribute("role", "tablist");
@@ -1178,7 +1298,7 @@
         detail.innerHTML = "";
         const k = document.createElement("span");
         k.className = "k " + a.status;
-        k.textContent = a.status === "done" ? "achieved" : "in progress";
+        k.textContent = statusOf(a).word;
         const h = document.createElement("h3"); h.textContent = a.title;
         detail.append(k, h);
         if (a.text) { const p = document.createElement("p"); p.textContent = a.text; detail.append(p); }
