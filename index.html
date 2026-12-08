@@ -182,12 +182,9 @@
         text: "Solve many different kinds of Rubik's cubes and twisty puzzles, not just the classic 3×3." },
       { title: "Table tennis", sub: "Plays table tennis", status: "done",
         text: "I play table tennis — my sport outside of code." },
-      { title: "IELTS", sub: "Target: band 7+", status: "goal",
-        text: "Preparing now. Goal: 7+ overall." },
-      { title: "SAT", sub: "Next after IELTS", status: "goal",
-        text: "Starting right after IELTS." },
-      { title: "ORT", sub: "Target: gold certificate", status: "goal",
-        text: "Aiming for the gold certificate." }
+      { title: "IELTS", status: "goal" },
+      { title: "SAT", status: "goal" },
+      { title: "ORT", status: "goal" }
     ];
 
     // Plain list, used when 3D is not available
@@ -198,7 +195,7 @@
         li.className = "row";
         li.innerHTML = "<span></span><span class='tag'></span>";
         li.firstChild.textContent = (a.status === "done" ? "✓ " : "→ ") + a.title;
-        li.lastChild.textContent = a.sub;
+        li.lastChild.textContent = a.sub || "";
         ul.appendChild(li);
       });
     })();
@@ -296,7 +293,7 @@
         lines.slice(0, 2).forEach((l, i) => g.fillText(l, 40, y + i * (size + 8)));
         g.fillStyle = "#8a8a85";
         g.font = "26px ui-monospace, Consolas, monospace";
-        g.fillText(a.sub, 40, H - 50);
+        if (a.sub) g.fillText(a.sub, 40, H - 50);
         const tex = new THREE.CanvasTexture(c);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -346,7 +343,7 @@
         k.className = "k " + a.status;
         k.textContent = a.status === "done" ? "achieved" : "in progress";
         const h = document.createElement("h3"); h.textContent = a.title;
-        const p = document.createElement("p"); p.textContent = a.text;
+        const p = document.createElement("p"); p.textContent = a.text || "";
         detail.append(k, h, p);
         if (a.link) {
           const l = document.createElement("a");
