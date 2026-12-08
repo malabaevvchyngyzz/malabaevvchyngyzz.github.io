@@ -71,7 +71,7 @@
     /* ---------- 3D achievements ---------- */
     .stage {
       position: relative;
-      height: 420px;
+      height: 480px;
       margin: 0 -24px;
       border-top: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
@@ -123,7 +123,7 @@
     <section id="achievements">
       <h2>Achievements · 3D</h2>
       <div class="stage" id="stage" aria-label="3D view of achievements and goals. Drag to rotate, select a card for details.">
-        <span class="hint" id="hint">drag to rotate · tap a card</span>
+        <span class="hint" id="hint">drag to rotate · tap a model</span>
       </div>
       <div class="legend" aria-hidden="true">
         <span class="done"><i></i>achieved</span>
@@ -132,7 +132,7 @@
       <div class="detail" id="detail" aria-live="polite">
         <span class="k done">select a card</span>
         <h3>What I've built and where I'm heading</h3>
-        <p>Each card is one milestone. Green — done. Gold outline — working on it now.</p>
+        <p>Each model is one milestone. Green — done. Gold outline — working on it now.</p>
       </div>
       <ul class="fallback" id="fallback"></ul>
     </section>
@@ -169,22 +169,22 @@
   <script>
     // ---- Edit this list to add achievements. status: "done" or "goal". ----
     window.ACHIEVEMENTS = [
-      { title: "Competitive programming", sub: "Olympiad participant · C++", status: "done",
+      { title: "Competitive programming", model: "code", sub: "Olympiad participant · C++", status: "done",
         text: "Started with C++ and algorithmic olympiads — the base for everything else I build." },
-      { title: "First Scene", sub: "Website shipped · Flask + SQLite", status: "done",
+      { title: "First Scene", model: "clapper", sub: "Website shipped · Flask + SQLite", status: "done",
         text: "Full website with an admin panel, an online journal and certificates with QR verification.",
         link: "https://firstscene.dpdns.org" },
-      { title: "Own domain", sub: "Deployed on GitHub Pages", status: "done",
+      { title: "Own domain", model: "globe", sub: "Deployed on GitHub Pages", status: "done",
         text: "This site: a custom domain, DNS and HTTPS set up and running for free." },
-      { title: "Scale models", sub: "Big Ben · Eiffel Tower · Tower Bridge", status: "done",
+      { title: "Scale models", model: "landmarks", sub: "Big Ben · Eiffel Tower · Tower Bridge", status: "done",
         text: "Built scale models of Big Ben, the Eiffel Tower and Tower Bridge." },
-      { title: "Rubik's cubes", sub: "Solves many kinds of puzzles", status: "done",
+      { title: "Rubik's cubes", model: "rubik", sub: "Solves many kinds of puzzles", status: "done",
         text: "Solve many different kinds of Rubik's cubes and twisty puzzles, not just the classic 3×3." },
-      { title: "Table tennis", sub: "Plays table tennis", status: "done",
+      { title: "Table tennis", model: "pingpong", sub: "Plays table tennis", status: "done",
         text: "I play table tennis — my sport outside of code." },
-      { title: "IELTS", status: "goal" },
-      { title: "SAT", status: "goal" },
-      { title: "ORT", status: "goal" }
+      { title: "IELTS", model: "book", status: "goal" },
+      { title: "SAT", model: "pencil", status: "goal" },
+      { title: "ORT", model: "trophy", status: "goal" }
     ];
 
     // Plain list, used when 3D is not available
@@ -215,12 +215,15 @@
       } catch (e) { return false; }
     }
 
+    const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+
     async function start() {
       if (!webglOK()) throw new Error("no webgl");
       const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
       root.classList.add("has-3d");
 
       const ACCENT = 0x00d084, GOLD = 0xd9b45a;
+      const MONO = "ui-monospace, Consolas, monospace";
       const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -229,33 +232,279 @@
       stage.prepend(renderer.domElement);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-      camera.position.set(0, 1.8, 8.6);
-      camera.lookAt(0, 0, 0);
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      const LOOK = new THREE.Vector3(0, -0.1, 0);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-      const key = new THREE.DirectionalLight(0xffffff, 1.1);
-      key.position.set(3, 5, 6);
+      scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x1a1d22, 1.1));
+      const key = new THREE.DirectionalLight(0xffffff, 1.6);
+      key.position.set(4, 6, 7);
       scene.add(key);
-      const glow = new THREE.PointLight(ACCENT, 18, 12);
-      scene.add(glow);
+      const rim = new THREE.DirectionalLight(0x9fdcc4, 0.7);
+      rim.position.set(-5, 3, -4);
+      scene.add(rim);
+      scene.add(Object.assign(new THREE.PointLight(ACCENT, 12, 9), { position: new THREE.Vector3(0, 0.2, 0) }));
 
-      // Core: wireframe icosahedron with a glowing heart
+      // ---------- helpers ----------
+      const mat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.1 }, o));
+      const Bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+      const Cy = (rt, rb, h, s = 24) => new THREE.CylinderGeometry(rt, rb, h, s);
+      function add(parent, geo, material, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+        const m = new THREE.Mesh(geo, material);
+        m.position.set(x, y, z);
+        m.rotation.set(rx, ry, rz);
+        parent.add(m);
+        return m;
+      }
+      function beam(parent, a, b, material, r = 0.012) {
+        const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+        const d = B.clone().sub(A);
+        const m = new THREE.Mesh(Cy(r, r, d.length(), 6), material);
+        m.position.copy(A).add(B).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+        parent.add(m);
+        return m;
+      }
+      function tex(w, h, draw) {
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        draw(c.getContext("2d"), w, h);
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return t;
+      }
+      const texMat = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
+
+      // ---------- models (base at y=0, ~1.5 tall, ~1.8 wide) ----------
+      const BUILD = {
+        // Competitive programming: monitor with C++ code
+        code() {
+          const g = new THREE.Group();
+          const dark = mat(0x1c1f24, { roughness: 0.4, metalness: 0.5 });
+          add(g, Bx(0.5, 0.04, 0.3), dark, 0, 0.02, 0);
+          add(g, Bx(0.08, 0.36, 0.06), dark, 0, 0.2, -0.03);
+          add(g, Bx(1.3, 0.84, 0.07), dark, 0, 0.8, 0);
+          const screen = tex(512, 320, (x, w, h) => {
+            x.fillStyle = "#06120c"; x.fillRect(0, 0, w, h);
+            x.font = `26px ${MONO}`;
+            [["#5a6b63", "// olympiad mode"], ["#00d084", "#include <bits/stdc++.h>"], ["#e8e6e1", "int main() {"],
+             ["#e8e6e1", "  int n; cin >> n;"], ["#d9b45a", "  solve(n);"], ["#e8e6e1", "}"]]
+              .forEach(([c, s], i) => { x.fillStyle = c; x.fillText(s, 24, 48 + i * 44); });
+          });
+          add(g, new THREE.PlaneGeometry(1.2, 0.74), new THREE.MeshBasicMaterial({ map: screen }), 0, 0.8, 0.036);
+          return { obj: g };
+        },
+
+        // First Scene: film clapperboard
+        clapper() {
+          const g = new THREE.Group();
+          const stripes = tex(512, 64, (x, w, h) => {
+            x.fillStyle = "#111"; x.fillRect(0, 0, w, h);
+            x.fillStyle = "#f2f2ee";
+            for (let i = -1; i < 10; i++) {
+              x.beginPath(); x.moveTo(i * 64, h); x.lineTo(i * 64 + 32, 0); x.lineTo(i * 64 + 64, 0); x.lineTo(i * 64 + 32, h); x.fill();
+            }
+          });
+          const board = tex(512, 320, (x, w, h) => {
+            x.fillStyle = "#17191c"; x.fillRect(0, 0, w, h);
+            x.strokeStyle = "#e8e6e1"; x.lineWidth = 3; x.strokeRect(16, 16, w - 32, h - 32);
+            x.beginPath(); x.moveTo(16, 150); x.lineTo(w - 16, 150); x.moveTo(w / 2, 150); x.lineTo(w / 2, h - 16); x.stroke();
+            x.fillStyle = "#e8e6e1"; x.font = "bold 52px Georgia, serif"; x.fillText("FIRST SCENE", 40, 108);
+            x.font = `28px ${MONO}`; x.fillText("SCENE 1", 40, 240); x.fillText("TAKE 1", w / 2 + 24, 240);
+          });
+          const black = mat(0x17191c, { roughness: 0.6 });
+          const sMat = texMat(stripes);
+          add(g, Bx(1.2, 0.74, 0.08), [black, black, black, black, texMat(board), black], 0, 0.37, 0);
+          add(g, Bx(1.2, 0.14, 0.08), [black, black, black, black, sMat, black], 0, 0.81, 0);
+          const hinge = new THREE.Group();
+          hinge.position.set(-0.6, 0.88, 0);
+          g.add(hinge);
+          add(hinge, Bx(1.2, 0.14, 0.08), [black, black, black, black, sMat, black], 0.6, 0.07, 0);
+          return { obj: g, tick: t => { const p = (t * 0.8) % 2; hinge.rotation.z = p < 1.85 ? 0.45 * ease(Math.min(1, p / 0.6)) : 0; } };
+        },
+
+        // Own domain: globe with an orbiting satellite
+        globe() {
+          const g = new THREE.Group();
+          const s = new THREE.Group(); s.position.y = 0.74; g.add(s);
+          add(s, new THREE.SphereGeometry(0.5, 32, 24), mat(0x0f2a20, { roughness: 0.8 }));
+          add(s, new THREE.IcosahedronGeometry(0.515, 3), new THREE.MeshBasicMaterial({ color: ACCENT, wireframe: true, transparent: true, opacity: 0.5 }));
+          const orbit = new THREE.Group(); orbit.rotation.set(1.2, 0, 0.3); s.add(orbit);
+          add(orbit, new THREE.TorusGeometry(0.72, 0.008, 8, 96), new THREE.MeshBasicMaterial({ color: 0xe8e6e1, transparent: true, opacity: 0.5 }));
+          const sat = add(orbit, new THREE.SphereGeometry(0.05, 16, 12), new THREE.MeshBasicMaterial({ color: ACCENT }));
+          add(g, Cy(0.05, 0.09, 0.24, 16), mat(0x2a2d33, { metalness: 0.6, roughness: 0.3 }), 0, 0.12, 0);
+          return { obj: g, tick: t => { s.rotation.y = t * 0.5; sat.position.set(Math.cos(t * 1.5) * 0.72, Math.sin(t * 1.5) * 0.72, 0); } };
+        },
+
+        // Scale models: Big Ben, Eiffel Tower, Tower Bridge
+        landmarks() {
+          const g = new THREE.Group();
+          const stone = mat(0xc9b48a, { roughness: 0.8 });
+          const dark = mat(0x3b3f46, { roughness: 0.6 });
+          const face = mat(0xf3ecd8, { roughness: 0.5, emissive: 0x3a3420 });
+
+          // Big Ben
+          const bb = new THREE.Group(); bb.position.set(-0.6, 0, 0.12); g.add(bb);
+          add(bb, Bx(0.22, 0.9, 0.22), stone, 0, 0.45, 0);
+          add(bb, Bx(0.3, 0.3, 0.3), stone, 0, 1.05, 0);
+          const disc = Cy(0.1, 0.1, 0.012, 24);
+          add(bb, disc, face, 0, 1.05, 0.152, Math.PI / 2, 0, 0);
+          add(bb, disc, face, 0, 1.05, -0.152, Math.PI / 2, 0, 0);
+          add(bb, disc, face, 0.152, 1.05, 0, 0, 0, Math.PI / 2);
+          add(bb, disc, face, -0.152, 1.05, 0, 0, 0, Math.PI / 2);
+          add(bb, Bx(0.012, 0.08, 0.01), dark, 0, 1.08, 0.16);
+          add(bb, Bx(0.06, 0.012, 0.01), dark, 0.025, 1.05, 0.16);
+          add(bb, Bx(0.26, 0.06, 0.26), dark, 0, 1.23, 0);
+          add(bb, new THREE.ConeGeometry(0.2, 0.34, 4), dark, 0, 1.43, 0, 0, Math.PI / 4, 0);
+          add(bb, Cy(0.006, 0.02, 0.16, 8), dark, 0, 1.68, 0);
+
+          // Eiffel Tower
+          const ef = new THREE.Group(); ef.position.set(-0.02, 0, -0.2); g.add(ef);
+          const iron = mat(0x7a5a3c, { metalness: 0.5, roughness: 0.45 });
+          for (const sx of [-1, 1]) for (const sz of [-1, 1])
+            add(ef, Bx(0.06, 0.42, 0.06), iron, sx * 0.2, 0.19, sz * 0.2, -sz * 0.32, 0, sx * 0.32);
+          const arch = new THREE.TorusGeometry(0.15, 0.018, 6, 20, Math.PI);
+          add(ef, arch, iron, 0, 0.04, 0.17);
+          add(ef, arch, iron, 0, 0.04, -0.17);
+          add(ef, arch, iron, 0.17, 0.04, 0, 0, Math.PI / 2, 0);
+          add(ef, arch, iron, -0.17, 0.04, 0, 0, Math.PI / 2, 0);
+          add(ef, Bx(0.34, 0.03, 0.34), iron, 0, 0.4, 0);
+          add(ef, Cy(0.07, 0.15, 0.42, 4), iron, 0, 0.62, 0, 0, Math.PI / 4, 0);
+          add(ef, Bx(0.14, 0.025, 0.14), iron, 0, 0.84, 0);
+          add(ef, Cy(0.012, 0.065, 0.62, 4), iron, 0, 1.16, 0, 0, Math.PI / 4, 0);
+          add(ef, Cy(0.004, 0.008, 0.16, 6), iron, 0, 1.55, 0);
+
+          // Tower Bridge
+          const tb = new THREE.Group(); tb.position.set(0.5, 0, 0.14); g.add(tb);
+          const blue = mat(0x5b84b1, { roughness: 0.5, metalness: 0.2 });
+          for (const sx of [-1, 1]) {
+            add(tb, Bx(0.14, 0.62, 0.14), stone, sx * 0.2, 0.31, 0);
+            add(tb, new THREE.ConeGeometry(0.105, 0.16, 4), dark, sx * 0.2, 0.7, 0, 0, Math.PI / 4, 0);
+            add(tb, Cy(0.004, 0.01, 0.08, 6), dark, sx * 0.2, 0.82, 0);
+            for (const z of [0.05, -0.05]) beam(tb, [sx * 0.2, 0.52, z], [sx * 0.43, 0.22, z], blue, 0.008);
+          }
+          add(tb, Bx(0.86, 0.035, 0.11), blue, 0, 0.2, 0);
+          add(tb, Bx(0.27, 0.035, 0.07), blue, 0, 0.55, 0);
+          return { obj: g };
+        },
+
+        // Rubik's cube with a turning top layer
+        rubik() {
+          const g = new THREE.Group();
+          const cube = new THREE.Group(); cube.position.y = 0.74; cube.rotation.set(0.55, 0.75, 0); g.add(cube);
+          const top = new THREE.Group(); cube.add(top);
+          const body = mat(0x111214, { roughness: 0.5 });
+          const col = { px: 0xb71234, nx: 0xff5800, py: 0xf5f5f0, ny: 0xffd500, pz: 0x009b48, nz: 0x0046ad };
+          const sm = {}; for (const k in col) sm[k] = mat(col[k], { roughness: 0.35 });
+          const s = 0.27, step = 0.285, half = s / 2, sg = Bx(0.23, 0.23, 0.012), bg = Bx(s, s, s);
+          for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
+            const c = new THREE.Group(); c.position.set(i * step, j * step, k * step);
+            add(c, bg, body);
+            if (i === 1) add(c, sg, sm.px, half, 0, 0, 0, Math.PI / 2, 0);
+            if (i === -1) add(c, sg, sm.nx, -half, 0, 0, 0, Math.PI / 2, 0);
+            if (j === 1) add(c, sg, sm.py, 0, half, 0, Math.PI / 2, 0, 0);
+            if (j === -1) add(c, sg, sm.ny, 0, -half, 0, Math.PI / 2, 0, 0);
+            if (k === 1) add(c, sg, sm.pz, 0, 0, half);
+            if (k === -1) add(c, sg, sm.nz, 0, 0, -half);
+            (j === 1 ? top : cube).add(c);
+          }
+          return { obj: g, tick: t => {
+            const P = 2.6, ph = t % P, a = ph < 0.5 ? ease(ph / 0.5) : 1;
+            top.rotation.y = (Math.floor(t / P) + a) * Math.PI / 2;
+          } };
+        },
+
+        // Table tennis: mini table, paddle, bouncing ball
+        pingpong() {
+          const g = new THREE.Group();
+          const dark = mat(0x22252b, { roughness: 0.6 });
+          add(g, Bx(1.3, 0.04, 0.7), mat(0x1f4e8c, { roughness: 0.6 }), 0, 0.3, 0);
+          add(g, Bx(1.3, 0.005, 0.012), mat(0xf2f2ee), 0, 0.323, 0);
+          for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(g, Bx(0.04, 0.28, 0.04), dark, sx * 0.58, 0.14, sz * 0.3);
+          add(g, Bx(0.015, 0.1, 0.76), mat(0xf2f2ee, { transparent: true, opacity: 0.75 }), 0, 0.37, 0);
+          const pad = new THREE.Group(); pad.position.set(0.6, 0.78, 0.15); pad.rotation.set(0.2, -0.5, -0.5); g.add(pad);
+          add(pad, Cy(0.2, 0.2, 0.015, 40), mat(0xc8102e, { roughness: 0.7 }), 0, 0, 0.009, Math.PI / 2, 0, 0);
+          add(pad, Cy(0.2, 0.2, 0.015, 40), mat(0x15161a, { roughness: 0.7 }), 0, 0, -0.009, Math.PI / 2, 0, 0);
+          add(pad, Bx(0.07, 0.22, 0.045), mat(0xb07a45, { roughness: 0.7 }), 0, -0.29, 0);
+          const ball = add(g, new THREE.SphereGeometry(0.04, 20, 14), mat(0xf7f3ea, { roughness: 0.3 }), 0, 0.5, 0.05);
+          return { obj: g, tick: t => {
+            let u = (t * 0.6) % 2; u = u > 1 ? 2 - u : u;
+            ball.position.set(-0.45 + u * 0.9, 0.36 + Math.abs(Math.cos(u * Math.PI * 2)) * 0.3, 0.05);
+          } };
+        },
+
+        // IELTS: open book with a turning page
+        book() {
+          const g = new THREE.Group();
+          const b = new THREE.Group(); b.position.y = 0.48; b.rotation.x = 0.75; g.add(b);
+          const cover = mat(0x8b1e2d, { roughness: 0.6 }), paper = mat(0xf1ece0, { roughness: 0.9 });
+          const left = tex(256, 320, (x, w, h) => {
+            x.fillStyle = "#f1ece0"; x.fillRect(0, 0, w, h);
+            x.fillStyle = "#8b1e2d"; x.font = "bold 54px Georgia, serif"; x.fillText("IELTS", 34, 80);
+            x.fillStyle = "#b9b2a2"; for (let i = 0; i < 9; i++) x.fillRect(34, 122 + i * 20, w - 68 - (i % 3) * 30, 6);
+          });
+          const right = tex(256, 320, (x, w, h) => {
+            x.fillStyle = "#f1ece0"; x.fillRect(0, 0, w, h);
+            x.fillStyle = "#b9b2a2"; for (let i = 0; i < 12; i++) x.fillRect(30, 40 + i * 22, w - 60 - (i % 4) * 24, 6);
+          });
+          add(b, Bx(1.3, 0.03, 0.84), cover, 0, -0.03, 0);
+          add(b, Bx(0.6, 0.07, 0.78), [paper, paper, texMat(left), paper, paper, paper], -0.31, 0.02, 0, 0, 0, 0.08);
+          add(b, Bx(0.6, 0.07, 0.78), [paper, paper, texMat(right), paper, paper, paper], 0.31, 0.02, 0, 0, 0, -0.08);
+          const hinge = new THREE.Group(); hinge.position.set(0, 0.065, 0); b.add(hinge);
+          add(hinge, Bx(0.58, 0.004, 0.76), paper, 0.29, 0, 0);
+          return { obj: g, tick: t => { hinge.rotation.z = (0.5 - 0.5 * Math.cos(t * 0.9)) * Math.PI * 0.92; } };
+        },
+
+        // SAT: answer sheet and pencil
+        pencil() {
+          const g = new THREE.Group();
+          const sheetTex = tex(256, 320, (x, w, h) => {
+            x.fillStyle = "#f4f1e8"; x.fillRect(0, 0, w, h);
+            x.fillStyle = "#3a3f47"; x.font = `bold 30px ${MONO}`; x.fillText("SAT", 24, 44);
+            x.lineWidth = 2; x.strokeStyle = "#7a7f87";
+            for (let r = 0; r < 9; r++) for (let c = 0; c < 4; c++) {
+              x.beginPath(); x.arc(56 + c * 50, 92 + r * 25, 8, 0, Math.PI * 2); x.stroke();
+              if (c === (r * 3 + 1) % 4) { x.fillStyle = "#22262c"; x.fill(); }
+            }
+          });
+          const white = mat(0xf4f1e8, { roughness: 0.9 });
+          add(g, Bx(0.72, 0.9, 0.01), [white, white, white, white, texMat(sheetTex), white], 0, 0.6, -0.1, -0.12, 0, 0);
+          const p = new THREE.Group(); p.position.set(0.15, 0.62, 0.18); p.rotation.set(0.3, 0, -0.75); g.add(p);
+          add(p, Cy(0.055, 0.055, 0.8, 6), mat(0xf2c230, { roughness: 0.5 }));
+          add(p, new THREE.ConeGeometry(0.055, 0.16, 6), mat(0xe3c08f, { roughness: 0.8 }), 0, -0.48, 0, Math.PI, 0, 0);
+          add(p, new THREE.ConeGeometry(0.019, 0.05, 6), mat(0x222222), 0, -0.537, 0, Math.PI, 0, 0);
+          add(p, Cy(0.058, 0.058, 0.07, 16), mat(0xb8bcc2, { metalness: 0.8, roughness: 0.3 }), 0, 0.435, 0);
+          add(p, Cy(0.055, 0.055, 0.08, 16), mat(0xe88a9a, { roughness: 0.8 }), 0, 0.51, 0);
+          return { obj: g, tick: t => { p.position.y = 0.62 + Math.sin(t * 2.2) * 0.03; } };
+        },
+
+        // ORT: gold trophy
+        trophy() {
+          const g = new THREE.Group();
+          const gold = mat(0xd9b45a, { metalness: 0.75, roughness: 0.28, emissive: 0x2a1f05, side: THREE.DoubleSide });
+          const pts = [[0, 0], [0.32, 0], [0.32, 0.07], [0.2, 0.1], [0.2, 0.16], [0.08, 0.2], [0.05, 0.42], [0.09, 0.5],
+            [0.28, 0.62], [0.4, 0.9], [0.42, 1.12], [0.38, 1.12], [0.36, 0.92], [0.25, 0.68], [0, 0.6]]
+            .map(([x, y]) => new THREE.Vector2(x, y));
+          add(g, new THREE.LatheGeometry(pts, 48), gold);
+          const handle = new THREE.TorusGeometry(0.16, 0.025, 10, 24, Math.PI);
+          add(g, handle, gold, 0.34, 0.86, 0, 0, 0, -Math.PI / 2);
+          add(g, handle, gold, -0.34, 0.86, 0, 0, 0, Math.PI / 2);
+          const spark = add(g, new THREE.OctahedronGeometry(0.08), gold, 0, 1.36, 0);
+          return { obj: g, tick: t => { spark.rotation.y = t * 1.5; spark.position.y = 1.36 + Math.sin(t * 2) * 0.04; } };
+        }
+      };
+
+      // Core
       const core = new THREE.Group();
-      core.add(new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.95, 1),
-        new THREE.MeshBasicMaterial({ color: ACCENT, wireframe: true, transparent: true, opacity: 0.55 })
-      ));
-      core.add(new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.42, 2),
-        new THREE.MeshBasicMaterial({ color: ACCENT })
-      ));
+      core.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1),
+        new THREE.MeshBasicMaterial({ color: ACCENT, wireframe: true, transparent: true, opacity: 0.5 })));
+      core.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 2), new THREE.MeshBasicMaterial({ color: ACCENT })));
       scene.add(core);
 
       // Star dust
       const N = 500, pos = new Float32Array(N * 3);
       for (let i = 0; i < N; i++) {
-        const r = 6 + Math.random() * 10, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
+        const r = 7 + Math.random() * 10, t = Math.random() * Math.PI * 2, p = Math.acos(2 * Math.random() - 1);
         pos[i * 3] = r * Math.sin(p) * Math.cos(t);
         pos[i * 3 + 1] = r * Math.cos(p) * 0.6;
         pos[i * 3 + 2] = r * Math.sin(p) * Math.sin(t);
@@ -265,64 +514,52 @@
       const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0x5a6b63, size: 0.04 }));
       scene.add(dust);
 
-      // Card texture drawn on a canvas
-      function cardTexture(a) {
-        const W = 640, H = 400, c = document.createElement("canvas");
-        c.width = W; c.height = H;
-        const g = c.getContext("2d");
+      // Name plate under each model
+      function labelTex(a) {
         const done = a.status === "done";
-        g.fillStyle = done ? "#0f1f18" : "#16140e";
-        g.fillRect(0, 0, W, H);
-        g.lineWidth = 8;
-        g.strokeStyle = done ? "#00d084" : "#d9b45a";
-        g.strokeRect(4, 4, W - 8, H - 8);
-        g.fillStyle = done ? "#00d084" : "#d9b45a";
-        g.font = "600 26px ui-monospace, Consolas, monospace";
-        g.fillText(done ? "✓ ACHIEVED" : "→ IN PROGRESS", 40, 70);
-        g.fillStyle = "#e8e6e1";
-        let size = 62;
-        g.font = `${size}px Georgia, serif`;
-        while (g.measureText(a.title).width > W - 80 && size > 34) { size -= 2; g.font = `${size}px Georgia, serif`; }
-        // wrap title to max 2 lines
-        const words = a.title.split(" "); let line = "", y = 175; const lines = [];
-        for (const w of words) {
-          const test = line ? line + " " + w : w;
-          if (g.measureText(test).width > W - 80 && line) { lines.push(line); line = w; } else line = test;
-        }
-        lines.push(line);
-        lines.slice(0, 2).forEach((l, i) => g.fillText(l, 40, y + i * (size + 8)));
-        g.fillStyle = "#8a8a85";
-        g.font = "26px ui-monospace, Consolas, monospace";
-        if (a.sub) g.fillText(a.sub, 40, H - 50);
-        const tex = new THREE.CanvasTexture(c);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        return tex;
+        return tex(640, 190, (g, W, H) => {
+          g.fillStyle = "rgba(14,15,17,0.9)"; g.fillRect(0, 0, W, H);
+          g.lineWidth = 6; g.strokeStyle = done ? "#00d084" : "#d9b45a"; g.strokeRect(3, 3, W - 6, H - 6);
+          g.fillStyle = done ? "#00d084" : "#d9b45a"; g.font = `600 24px ${MONO}`;
+          g.fillText(done ? "✓ ACHIEVED" : "→ IN PROGRESS", 30, 46);
+          let size = 54;
+          g.font = `${size}px Georgia, serif`;
+          while (g.measureText(a.title).width > W - 60 && size > 30) { size -= 2; g.font = `${size}px Georgia, serif`; }
+          g.fillStyle = "#e8e6e1"; g.fillText(a.title, 30, a.sub ? 112 : 128);
+          if (a.sub) {
+            g.fillStyle = "#8a8a85"; let s2 = 22; g.font = `${s2}px ${MONO}`;
+            while (g.measureText(a.sub).width > W - 60 && s2 > 14) { s2 -= 1; g.font = `${s2}px ${MONO}`; }
+            g.fillText(a.sub, 30, 160);
+          }
+        });
       }
 
-      // Ring of cards
+      // Ring of pedestals
       const ring = new THREE.Group();
       scene.add(ring);
-      const R = Math.max(3.3, items.length * 2.45 / (Math.PI * 2)), cards = [];
-      const cardGeo = new THREE.BoxGeometry(2.0, 1.25, 0.05);
+      const R = Math.max(3.4, items.length * 2.45 / (Math.PI * 2));
+      const pedGeo = Cy(0.85, 0.92, 0.12, 64), rimGeo = new THREE.TorusGeometry(0.86, 0.014, 8, 96);
+      const pedMat = mat(0x16181c, { roughness: 0.7, metalness: 0.3 });
+      const holders = [], ticks = [];
       items.forEach((a, i) => {
         const angle = (i / items.length) * Math.PI * 2;
-        const edge = new THREE.MeshStandardMaterial({ color: a.status === "done" ? ACCENT : GOLD, metalness: 0.6, roughness: 0.35 });
-        const face = new THREE.MeshStandardMaterial({ map: cardTexture(a), roughness: 0.55, metalness: 0.1 });
-        const back = new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: 0.8 });
-        // Box material order: +x, -x, +y, -y, +z (front), -z (back)
-        const mesh = new THREE.Mesh(cardGeo, [edge, edge, edge, edge, face, back]);
-        const holder = new THREE.Group();
-        holder.position.set(Math.sin(angle) * R, 0, Math.cos(angle) * R);
-        holder.rotation.y = angle;
-        holder.add(mesh);
-        ring.add(holder);
-        mesh.userData = { index: i, phase: i * 1.3, base: 1 };
-        cards.push(mesh);
+        const h = new THREE.Group();
+        h.position.set(Math.sin(angle) * R, -0.75, Math.cos(angle) * R);
+        h.rotation.y = angle;
+        ring.add(h);
+        add(h, pedGeo, pedMat, 0, 0.06, 0);
+        add(h, rimGeo, new THREE.MeshBasicMaterial({ color: a.status === "done" ? ACCENT : GOLD }), 0, 0.12, 0, Math.PI / 2, 0, 0);
+        const lift = new THREE.Group(); lift.position.y = 0.12; h.add(lift);
+        const built = (BUILD[a.model] || BUILD.globe)();
+        lift.add(built.obj);
+        if (built.tick) { ticks.push(built.tick); built.tick(0.4); }
+        add(h, new THREE.PlaneGeometry(1.7, 0.505), new THREE.MeshBasicMaterial({ map: labelTex(a), transparent: true }), 0, -0.22, 0.96, -0.25, 0, 0);
+        h.userData = { index: i, phase: i * 1.3, lift, model: built.obj };
+        holders.push(h);
       });
 
       // Interaction: drag to rotate, click to select
-      let spin = reduceMotion ? 0 : 0.0025, vel = 0, dragging = false, lastX = 0, moved = 0;
+      let spin = reduceMotion ? 0 : 0.0022, vel = 0, dragging = false, lastX = 0, moved = 0;
       const pointer = new THREE.Vector2(), ray = new THREE.Raycaster();
       let hovered = null, selected = null;
 
@@ -331,9 +568,12 @@
         pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
         pointer.y = -((e.clientY - r.top) / r.height) * 2 + 1;
         ray.setFromCamera(pointer, camera);
-        const hit = ray.intersectObjects(cards, false)[0];
-        // only the front face (materialIndex 4) counts
-        return hit && hit.face && hit.face.materialIndex === 4 ? hit.object : null;
+        for (const hit of ray.intersectObjects(holders, true)) {
+          let o = hit.object;
+          while (o && o.userData.index === undefined) o = o.parent;
+          if (o) return o;
+        }
+        return null;
       }
 
       function show(i) {
@@ -343,8 +583,8 @@
         k.className = "k " + a.status;
         k.textContent = a.status === "done" ? "achieved" : "in progress";
         const h = document.createElement("h3"); h.textContent = a.title;
-        const p = document.createElement("p"); p.textContent = a.text || "";
-        detail.append(k, h, p);
+        detail.append(k, h);
+        if (a.text) { const p = document.createElement("p"); p.textContent = a.text; detail.append(p); }
         if (a.link) {
           const l = document.createElement("a");
           l.href = a.link; l.textContent = a.link.replace(/^https?:\/\//, "") + " →";
@@ -379,19 +619,17 @@
       el.addEventListener("pointercancel", end);
       el.addEventListener("pointerleave", () => { hovered = null; stage.classList.remove("hovering"); });
 
-      // Resize
       function resize() {
         const w = stage.clientWidth, h = stage.clientHeight;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
-        // pull the camera back on narrow screens so the ring fits
-        camera.position.z = (w < 520 ? 7.3 : 5.2) + R;
+        camera.position.set(0, 2.0, (w < 520 ? 7.6 : 5.4) + R);
+        camera.lookAt(LOOK);
         camera.updateProjectionMatrix();
       }
       new ResizeObserver(resize).observe(stage);
       resize();
 
-      // Render only while visible
       let visible = true;
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(stage);
 
@@ -403,16 +641,21 @@
         if (!dragging) { vel *= 0.95; ring.rotation.y += spin + vel; }
         core.rotation.y = t * 0.3; core.rotation.x = t * 0.17;
         dust.rotation.y = t * 0.01;
-        cards.forEach(m => {
-          const target = m === selected ? 1.15 : m === hovered ? 1.08 : 1;
-          m.scale.setScalar(m.scale.x + (target - m.scale.x) * 0.15);
-          m.position.y = reduceMotion ? 0 : Math.sin(t * 0.9 + m.userData.phase) * 0.12;
+        holders.forEach(h => {
+          const u = h.userData;
+          const target = h === selected ? 1.12 : h === hovered ? 1.06 : 1;
+          u.lift.scale.setScalar(u.lift.scale.x + (target - u.lift.scale.x) * 0.15);
+          if (!reduceMotion) {
+            u.model.rotation.y = Math.sin(t * 0.5 + u.phase) * 0.45;
+            u.lift.position.y = 0.16 + Math.sin(t * 0.9 + u.phase) * 0.04;
+          }
         });
+        if (!reduceMotion) ticks.forEach(f => f(t));
         renderer.render(scene, camera);
       })();
     }
 
-    start().catch(() => root.classList.add("no-3d"));
+    start().catch(err => { console.error(err); root.classList.remove("has-3d"); root.classList.add("no-3d"); });
   </script>
 </body>
 </html>
