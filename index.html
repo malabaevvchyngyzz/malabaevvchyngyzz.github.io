@@ -223,6 +223,7 @@
     </div>
   </div>
 
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
   <script>
     // ---- Edit this list to add achievements. status: "done", "goal" or "focus". ----
     window.ACHIEVEMENTS = [
@@ -237,16 +238,16 @@
         text: "Full website with an admin panel, an online journal and certificates with QR verification.",
         link: "https://firstscene.dpdns.org",
         parts: [
-          { model: "clapper", title: "The project", text: "A full website I built and launched on its own domain." },
+          { model: "fsweb", title: "The site", text: "A full website I built and launched on its own domain." },
           { model: "dashboard", title: "Admin panel", text: "Content is managed from an admin panel, not by editing code." },
           { model: "journal", title: "Online journal", text: "An online journal built into the site." },
           { model: "certificate", title: "QR certificates", text: "Certificates are issued with a QR code. Scan it and the site confirms the certificate is real." },
           { model: "database", title: "Flask + SQLite", text: "Python and Flask on the backend, SQLite for storage, hosted on PythonAnywhere." }
         ] },
-      { title: "Own domain", model: "globe", sub: "Deployed on GitHub Pages", status: "done",
+      { title: "Own domain", model: "domain", sub: "Deployed on GitHub Pages", status: "done",
         text: "This site: a custom domain, DNS and HTTPS set up and running for free.",
         parts: [
-          { model: "globe", title: "Domain", text: "chyngyzmalabaev.dpdns.org — this site lives on its own address." },
+          { model: "domain", title: "Domain", text: "chyngyzmalabaev.dpdns.org — this site lives on its own address." },
           { model: "dns", title: "DNS", text: "The browser asks DNS where the domain points, DNS answers with GitHub's servers, and the page loads from there." },
           { model: "lock", title: "HTTPS", text: "Traffic is encrypted with a free TLS certificate, so the site always opens over HTTPS." }
         ] },
@@ -275,23 +276,25 @@
       { title: "Machine learning & AI", model: "neural", sub: "Learning", status: "focus",
         text: "Where I'm heading: understanding how models learn, from the math to the code.",
         parts: [
-          { model: "neural", title: "Neural networks", text: "Layers of simple units. Signals flow forward, errors flow back and adjust the weights." },
-          { model: "training", title: "Training", text: "Training means minimising a loss: every step moves the weights a little downhill." },
+          { model: "neural", title: "Neural networks", text: "A network reads the pixels of a handwritten 7, passes the signal through hidden layers and lights up its answer: 7." },
+          { model: "training", title: "Training", text: "Training is gradient descent: the ball is the model, the bowl is its error, and every step moves it a little downhill." },
           { model: "clusters", title: "Data", text: "It all starts with data: two classes of points and the boundary a model learns between them." }
         ] },
-      { title: "Web & apps", model: "web", sub: "Python · Flask · Swift", status: "focus",
-        text: "Building for the browser and for the phone.",
+      { title: "Web & apps", model: "webapps", sub: "Python · Flask · Swift", status: "focus",
+        text: "Sites and apps I've built.",
         parts: [
-          { model: "web", title: "Web", text: "Websites in Python with Flask, like First Scene." },
-          { model: "database", title: "Backend", text: "Flask on the server, SQLite for the data." },
-          { model: "phone", title: "Swift", text: "Apps for iPhone, written in Swift." }
+          { model: "fsweb", title: "First Scene", text: "Website with an admin panel, an online journal and QR-verified certificates. Flask + SQLite.", link: "https://firstscene.dpdns.org" },
+          { model: "hangerweb", title: "Hanger", text: "Pick today's outfit from your own closet: photograph your clothes once, type a vibe like “all black” or “cozy”, and get three complete outfits. Flask + SQLite + Pillow, no paid APIs.", link: "https://hanger-omega.vercel.app" },
+          { model: "mederxweb", title: "MederX", text: "Site for MederX 2027, an international tournament for school and university students: olympiads, hackathons and robot competitions.", link: "https://chyngyzmalabaev.dpdns.org/mederx/" },
+          { model: "lockin", title: "Lock In", text: "An iPhone app with a home-screen widget, written in Swift." }
         ] },
-      { title: "GitHub", model: "gitgraph", sub: "@malabaevvchyngyzz", status: "focus",
+      { title: "GitHub", model: "github", sub: "@malabaevvchyngyzz", status: "focus",
         text: "My code lives on GitHub, including this site.",
         link: "https://github.com/malabaevvchyngyzz",
         parts: [
+          { model: "github", title: "GitHub", text: "My code lives on GitHub: @malabaevvchyngyzz." },
           { model: "gitgraph", title: "Repositories", text: "Commits, branches and merges: every change to this site is a commit." },
-          { model: "globe", title: "GitHub Pages", text: "This site is hosted for free with GitHub Pages." }
+          { model: "ghpages", title: "GitHub Pages", text: "This site is hosted for free with GitHub Pages: push a commit and the page updates." }
         ] },
       { title: "IELTS", model: "book", status: "goal",
         parts: [
@@ -300,17 +303,17 @@
           { model: "writing", title: "Writing", text: "Task 1 and a Task 2 essay." },
           { model: "mic", title: "Speaking", text: "A face-to-face interview in 3 parts." }
         ] },
-      { title: "SAT", model: "pencil", status: "goal",
+      { title: "SAT", model: "laptop", status: "goal",
         parts: [
           { model: "laptop", title: "Digital SAT", text: "Taken on a computer, in two sections." },
-          { model: "book", title: "Reading and Writing", text: "Short passages with one question each." },
+          { model: "satbook", title: "Reading and Writing", text: "Short passages with one question each." },
           { model: "calculator", title: "Math", text: "Algebra, advanced math, data analysis and geometry. A calculator is allowed." }
         ] },
-      { title: "ORT", model: "trophy", status: "goal",
+      { title: "ORT", model: "ortsheet", status: "goal",
         parts: [
-          { model: "trophy", title: "ORT", text: "Kyrgyzstan's national university entrance test." },
-          { model: "calculator", title: "Mathematics", text: "The math part of the main test." },
-          { model: "book", title: "Verbal", text: "Analogies and sentence completion, reading comprehension and grammar." }
+          { model: "ortsheet", title: "ORT", text: "Kyrgyzstan's national university entrance test, written on paper with an answer sheet." },
+          { model: "ortmath", title: "Mathematics", text: "The math section of the main test." },
+          { model: "ortbook", title: "Verbal", text: "Analogies and sentence completion, reading comprehension and grammar." }
         ] }
     ];
 
@@ -349,7 +352,7 @@
     }
 
     const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-    const ACCENT = 0x00d084, GOLD = 0xd9b45a, BLUE = 0x6aa8ff;
+    const ACCENT = 0x00d084, GOLD = 0xd9b45a, BLUE = 0x6aa8ff, GOLD_CSS = "#d9b45a";
     const ST = {
       done:  { hex: ACCENT, css: "#00d084", tag: "✓ ACHIEVED",    word: "achieved" },
       goal:  { hex: GOLD,   css: "#d9b45a", tag: "→ IN PROGRESS", word: "in progress" },
@@ -362,7 +365,7 @@
     // =====================================================================
     // Model kit: every builder returns { obj, tick? } with the base at y=0
     // =====================================================================
-    function makeKit(THREE, renderer) {
+    function makeKit(THREE, renderer, SVGLoader) {
       const mat = (color, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.55, metalness: 0.1 }, o));
       const basic = (color, o = {}) => new THREE.MeshBasicMaterial(Object.assign({ color }, o));
       const Bx = (w, h, d) => new THREE.BoxGeometry(w, h, d);
@@ -396,13 +399,18 @@
       const texMat = t => new THREE.MeshStandardMaterial({ map: t, roughness: 0.8 });
       const front = (geo, other, frontMat) => [other, other, other, other, frontMat, other];
       const group = () => new THREE.Group();
-      function label(text, color = "#e8e6e1") {
-        const t = tex(512, 96, (x, w, h) => {
-          x.font = `30px ${MONO}`; x.fillStyle = color; x.textAlign = "center"; x.textBaseline = "middle";
-          x.fillText(text, w / 2, h / 2);
+      // Text sprite that always faces the camera; size 1 ≈ 0.1 units tall
+      function label(text, color = "#e8e6e1", size = 1) {
+        const font = `bold 48px ${MONO}`;
+        const m = document.createElement("canvas").getContext("2d"); m.font = font;
+        const w = Math.ceil(m.measureText(text).width) + 24, h = 72;
+        const t = tex(w, h, x => {
+          x.font = font; x.fillStyle = color; x.textAlign = "center"; x.textBaseline = "middle";
+          x.fillText(text, w / 2, h / 2 + 2);
         });
         const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false }));
-        s.scale.set(0.75, 0.14, 1);
+        const hh = 0.1 * size;
+        s.scale.set(hh * w / h, hh, 1);
         return s;
       }
 
@@ -539,8 +547,135 @@
         });
       }
 
+      // Browser window on a stand; draw(x, W, H) paints a 512×340 page
+      function chrome(x, W, url) {
+        x.fillStyle = "#2a2f36"; x.fillRect(0, 0, W, 34);
+        ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(20 + i * 20, 17, 6, 0, 7); x.fill(); });
+        x.fillStyle = "#3a3f47"; x.fillRect(90, 8, 360, 18);
+        x.fillStyle = "#c4c7cc"; x.font = `13px ${MONO}`; x.fillText(url, 100, 22);
+      }
+      function browser(draw) {
+        const g = group();
+        const w = group(); w.position.y = 0.64; w.rotation.x = -0.08; g.add(w);
+        add(w, Bx(1.42, 0.96, 0.03), mat(0x1c1f24, { metalness: 0.4, roughness: 0.4 }));
+        add(w, new THREE.PlaneGeometry(1.36, 0.9), basic(0xffffff, { map: tex(512, 340, draw) }), 0, 0, 0.016);
+        add(g, Bx(0.08, 0.18, 0.06), mat(0x2a2d33), 0, 0.09, -0.03);
+        add(g, Bx(0.5, 0.03, 0.3), mat(0x2a2d33), 0, 0.015, 0);
+        return { obj: g, tick: t => { w.position.y = 0.64 + Math.sin(t) * 0.025; } };
+      }
+      function phoneModel(draw) {
+        const g = group();
+        const p = group(); p.position.y = 0.78; p.rotation.set(-0.1, 0, 0.1); g.add(p);
+        add(p, Bx(0.5, 1.02, 0.05), mat(0x1c1f24, { metalness: 0.6, roughness: 0.3 }));
+        add(p, new THREE.PlaneGeometry(0.46, 0.96), basic(0xffffff, { map: tex(240, 500, draw) }), 0, 0, 0.026);
+        return { obj: g, tick: t => { p.rotation.y = Math.sin(t * 0.8) * 0.3; } };
+      }
+      const PAGES = {
+        fs(x, W, H) {
+          x.fillStyle = "#111317"; x.fillRect(0, 0, W, H); chrome(x, W, "firstscene.dpdns.org");
+          x.fillStyle = "#e8e6e1"; x.font = "bold 38px Georgia, serif"; x.fillText("First Scene", 24, 92);
+          x.fillStyle = "#8a8a85"; x.font = `14px ${MONO}`; ["Journal", "Certificates", "Admin"].forEach((t, i) => x.fillText(t, 26 + i * 120, 122));
+          for (let i = 0; i < 3; i++) {
+            const bx = 24 + i * 160;
+            x.fillStyle = "#1a1d22"; x.fillRect(bx, 142, 144, 176);
+            x.fillStyle = "#00d084"; x.fillRect(bx, 142, 144, 4);
+          }
+          x.strokeStyle = "#3a3f47"; x.lineWidth = 2;
+          for (let r = 0; r < 6; r++) { x.beginPath(); x.moveTo(36, 170 + r * 22); x.lineTo(156, 170 + r * 22); x.stroke(); }
+          x.fillStyle = "#f6f0e0"; x.fillRect(196, 160, 120, 84); x.fillStyle = "#111"; x.fillRect(278, 206, 30, 30);
+          x.fillStyle = "#8a8a85"; x.fillRect(206, 260, 90, 8); x.fillRect(206, 278, 70, 8);
+          [40, 70, 55, 90, 75].forEach((v, i) => { x.fillStyle = i === 3 ? "#00d084" : "#2f6b55"; x.fillRect(364 + i * 24, 300 - v, 16, v); });
+        },
+        hanger(x, W, H) {
+          x.fillStyle = "#faf7f2"; x.fillRect(0, 0, W, H); chrome(x, W, "hanger-omega.vercel.app");
+          x.fillStyle = "#2a2f36"; x.font = "bold 30px Georgia, serif"; x.fillText("Hanger", 24, 80);
+          x.strokeStyle = "#c4c7cc"; x.lineWidth = 2; x.strokeRect(24, 96, 300, 30);
+          x.fillStyle = "#6b7280"; x.font = `15px ${MONO}`; x.fillText("cozy", 34, 116);
+          x.fillStyle = "#2a2f36"; x.fillRect(334, 96, 90, 30); x.fillStyle = "#fff"; x.fillText("Style", 356, 116);
+          [["#b5523b", "#3d4f7a", "#6b4a2f"], ["#e8dcc6", "#5b6b4a", "#3a2a1f"], ["#8c2f39", "#2f3542", "#d9c7a7"]].forEach((o, i) => {
+            const bx = 24 + i * 160;
+            x.fillStyle = "#ffffff"; x.fillRect(bx, 142, 144, 184);
+            x.fillStyle = o[0]; x.fillRect(bx + 42, 156, 60, 56); x.fillRect(bx + 28, 156, 16, 34); x.fillRect(bx + 100, 156, 16, 34);
+            x.fillStyle = o[1]; x.fillRect(bx + 46, 216, 24, 74); x.fillRect(bx + 74, 216, 24, 74);
+            x.fillStyle = o[2]; x.fillRect(bx + 40, 296, 30, 12); x.fillRect(bx + 74, 296, 30, 12);
+          });
+        },
+        mederx(x, W, H) {
+          x.fillStyle = "#0b1430"; x.fillRect(0, 0, W, H); chrome(x, W, "chyngyzmalabaev.dpdns.org/mederx");
+          x.fillStyle = "#ffffff"; x.font = "bold 42px Segoe UI, sans-serif"; x.fillText("MederX 2027", 24, 98);
+          x.fillStyle = "#8fa3d9"; x.font = `15px ${MONO}`; x.fillText("olympiads · hackathons · robots", 26, 128);
+          ["Olympiads", "Hackathons", "Robots"].forEach((t, i) => {
+            const bx = 24 + i * 160;
+            x.fillStyle = "#14214a"; x.fillRect(bx, 160, 144, 160);
+            x.fillStyle = ["#4f7cff", "#00d084", "#ff9f43"][i]; x.beginPath(); x.arc(bx + 38, 204, 22, 0, 7); x.fill();
+            x.fillStyle = "#e8ecf8"; x.font = "bold 19px Segoe UI, sans-serif"; x.fillText(t, bx + 14, 262);
+            x.fillStyle = "#5b6a96"; x.fillRect(bx + 14, 278, 100, 6); x.fillRect(bx + 14, 294, 70, 6);
+          });
+        },
+        site(x, W, H) {
+          x.fillStyle = "#0e0f11"; x.fillRect(0, 0, W, H); chrome(x, W, "chyngyzmalabaev.dpdns.org");
+          x.fillStyle = "#00d084"; x.font = `16px ${MONO}`; x.fillText("~ $ whoami", 28, 74);
+          x.fillStyle = "#e8e6e1"; x.font = "bold 34px Georgia, serif"; x.fillText("Chyngyz Malabaev", 28, 116);
+          x.strokeStyle = "#00d084"; x.lineWidth = 3; x.beginPath(); x.ellipse(256, 258, 150, 40, 0, 0, 7); x.stroke();
+          x.fillStyle = "#00d084"; x.beginPath(); x.arc(256, 222, 22, 0, 7); x.fill();
+          [[150, 250], [362, 250], [210, 286], [302, 286]].forEach(([cx, cy]) => { x.fillStyle = "#1a1d22"; x.fillRect(cx - 18, cy - 34, 36, 34); });
+        }
+      };
+      const lockinScreen = (x, W, H) => {
+        x.fillStyle = "#0e0f11"; x.fillRect(0, 0, W, H);
+        x.fillStyle = "#e8e6e1"; x.font = "bold 24px Segoe UI, sans-serif"; x.fillText("9:41", 22, 42);
+        x.fillStyle = "#13261e"; x.fillRect(22, 70, 196, 150);
+        x.fillStyle = "#00d084"; x.font = "bold 30px Segoe UI, sans-serif"; x.fillText("Lock In", 40, 128);
+        x.fillStyle = "#2f6b55"; x.fillRect(40, 150, 140, 8); x.fillRect(40, 168, 96, 8);
+        x.fillStyle = "#8a8a85"; x.font = "13px Segoe UI, sans-serif"; x.fillText("widget", 40, 204);
+        for (let i = 0; i < 6; i++) { x.fillStyle = i === 0 ? "#00d084" : "#23272e"; x.fillRect(26 + (i % 3) * 70, 244 + Math.floor(i / 3) * 80, 52, 52); }
+        x.fillStyle = "#e8e6e1"; x.font = "12px Segoe UI, sans-serif"; x.fillText("Lock In", 28, 312);
+        x.fillStyle = "#1a1d22"; x.fillRect(16, 410, 208, 64);
+        x.fillStyle = "#3a3f47"; x.fillRect(70, 484, 100, 6);
+      };
+      const GH_PATH = "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z";
+      // Extruded GitHub mark (≈1.3 wide at size 1); null if the SVG loader is missing
+      function ghMark(size = 1) {
+        if (!SVGLoader) return null;
+        const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="${GH_PATH}"/></svg>`);
+        const shapes = [];
+        data.paths.forEach(pth => shapes.push(...SVGLoader.createShapes(pth)));
+        if (!shapes.length) return null;
+        const geo = new THREE.ExtrudeGeometry(shapes, { depth: 1.4, bevelEnabled: true, bevelThickness: 0.18, bevelSize: 0.08, bevelSegments: 2, curveSegments: 24 });
+        geo.rotateX(Math.PI);
+        geo.center();
+        const k = 0.08 * size; geo.scale(k, k, k);
+        const g = group();
+        add(g, geo, mat(0xe8e6e1, { metalness: 0.35, roughness: 0.35 }));
+        add(g, Cy(0.6 * size, 0.6 * size, 0.03 * size, 64), mat(0x0e0f11, { roughness: 0.8 }), 0, 0, 0, Math.PI / 2, 0, 0);
+        add(g, Tor(0.72 * size, 0.012 * size, 8, 96), basic(BLUE));
+        return g;
+      }
+      function titledBook(title, sub, color, css) {
+        return bookModel(color, (x, w, h) => {
+          pageBg(x, w, h);
+          let size = 54; x.font = `bold ${size}px Georgia, serif`;
+          while (x.measureText(title).width > w - 60 && size > 24) { size -= 2; x.font = `bold ${size}px Georgia, serif`; }
+          x.fillStyle = css; x.fillText(title, 30, 80);
+          x.fillStyle = "#6b7280"; x.font = `18px ${MONO}`; x.fillText(sub, 32, 112);
+          lines(x, w, 140, 8, 20);
+        }, (x, w, h) => { pageBg(x, w, h); lines(x, w, 40, 12, 22); });
+      }
+      function bubbleSheet(title) {
+        return (x, w, h) => {
+          x.fillStyle = "#f4f1e8"; x.fillRect(0, 0, w, h);
+          x.fillStyle = "#3a3f47"; x.font = `bold 30px ${MONO}`; x.fillText(title, 24, 44);
+          x.lineWidth = 2; x.strokeStyle = "#7a7f87"; x.font = `14px ${MONO}`;
+          ["A", "B", "C", "D"].forEach((l, c) => { x.fillStyle = "#7a7f87"; x.fillText(l, 52 + c * 50, 76); });
+          for (let r = 0; r < 9; r++) for (let c = 0; c < 4; c++) {
+            x.beginPath(); x.arc(56 + c * 50, 98 + r * 24, 8, 0, Math.PI * 2); x.stroke();
+            if (c === (r * 3 + 1) % 4) { x.fillStyle = "#22262c"; x.fill(); }
+          }
+        };
+      }
+
       // ---------- builders ----------
-      return {
+      const B = {
         code() {
           return { obj: monitor((x, w, h) => {
             x.fillStyle = "#06120c"; x.fillRect(0, 0, w, h);
@@ -726,10 +861,10 @@
 
         dns() {
           const g = group();
-          const dark = mat(0x2a2d33, { metalness: 0.4, roughness: 0.4 });
+          const dark = mat(0x4a505a, { metalness: 0.4, roughness: 0.4 });
           const B = [-0.75, 0.55, 0], D = [0, 1.2, 0], S = [0.75, 0.55, 0];
           add(g, Bx(0.5, 0.34, 0.04), dark, ...B);
-          add(g, new THREE.PlaneGeometry(0.44, 0.28), basic(0x0e2a20), B[0], B[1], 0.021);
+          add(g, new THREE.PlaneGeometry(0.44, 0.28), basic(0x2f6b55), B[0], B[1], 0.021);
           add(g, Bx(0.06, 0.2, 0.04), dark, B[0], B[1] - 0.27, 0);
           add(g, new THREE.SphereGeometry(0.16, 24, 16), basic(ACCENT), ...D);
           add(g, new THREE.IcosahedronGeometry(0.24, 1), basic(ACCENT, { wireframe: true, transparent: true, opacity: 0.45 }), ...D);
@@ -737,8 +872,8 @@
           for (let i = 0; i < 3; i++) add(g, Bx(0.24, 0.02, 0.005), basic(ACCENT), S[0], S[1] + 0.12 - i * 0.1, 0.162);
           const line = mat(0x3a3f47);
           beam(g, B, D, line, 0.01); beam(g, B, S, line, 0.01);
-          const lb = (t, p) => { const s = label(t, "#8a8a85"); s.position.set(p[0], p[1] - 0.42, p[2]); g.add(s); };
-          lb("browser", B); lb("DNS", [D[0], D[1] + 0.72, 0]); lb("GitHub Pages", S);
+          const lb = (t, p) => { const s = label(t, "#c4c7cc", 1.5); s.position.set(p[0], p[1] - 0.42, p[2]); g.add(s); };
+          lb("browser", B); lb("DNS", [D[0], D[1] + 0.68, 0]); lb("GitHub Pages", S);
           const pk = add(g, new THREE.SphereGeometry(0.05, 16, 12), basic(0xffffff));
           const path = [B, D, B, S, B].map(p => new THREE.Vector3(...p));
           return { obj: g, tick: t => {
@@ -897,7 +1032,7 @@
           const scr = tex(512, 320, (x, w, hh) => {
             x.fillStyle = "#f7f7f5"; x.fillRect(0, 0, w, hh);
             x.fillStyle = "#2a2f36"; x.fillRect(0, 0, w, 36);
-            x.fillStyle = "#e8e6e1"; x.font = `16px ${MONO}`; x.fillText("Section 2 · Module 1 · Math", 16, 24);
+            x.fillStyle = "#e8e6e1"; x.font = `16px ${MONO}`; x.fillText("Digital SAT · Math · Module 1", 16, 24);
             x.fillStyle = "#9aa0a8"; x.fillRect(24, 60, 400, 8); x.fillRect(24, 78, 330, 8);
             x.fillStyle = "#2a2f36"; x.font = `22px ${MONO}`; x.fillText("3x + 7 = 22,  x = ?", 24, 120);
             ["A  3", "B  5", "C  7", "D  15"].forEach((o, i) => {
@@ -911,40 +1046,57 @@
 
         neural() {
           const g = group();
-          const layers = [3, 4, 4, 2], nodes = [];
+          // input: a handwritten "7" as 5×7 pixels
+          const seven = ["11111", "00001", "00010", "00100", "01000", "01000", "01000"];
+          const px = group(); px.position.set(-1.1, 0.75, 0); g.add(px);
+          const on = basic(0xe8e6e1), off = mat(0x23272e), pg = Bx(0.07, 0.07, 0.02);
+          seven.forEach((row, r) => [...row].forEach((v, c) => add(px, pg, v === "1" ? on : off, (c - 2) * 0.08, (3 - r) * 0.08, 0)));
+          const layers = [3, 4, 4, 3], xs = [-0.6, -0.2, 0.2, 0.6], nodes = [];
           layers.forEach((n, l) => {
             nodes.push([]);
             for (let i = 0; i < n; i++)
-              nodes[l].push(add(g, new THREE.SphereGeometry(0.07, 20, 14), mat(0x3a4a66, { emissive: 0x000000 }), -0.75 + l * 0.5, 0.75 + (i - (n - 1) / 2) * 0.32, 0));
+              nodes[l].push(add(g, new THREE.SphereGeometry(0.065, 20, 14), mat(0x3a4a66, { emissive: 0x000000 }), xs[l], 0.75 + (i - (n - 1) / 2) * 0.3, 0));
           });
-          const edgeM = mat(0x2c3340);
+          const edgeM = basic(0x4f6a9a, { transparent: true, opacity: 0.55 });
+          for (const n of nodes[0]) beam(g, [-0.88, 0.75, 0], n.position.toArray(), edgeM, 0.007);
           for (let l = 0; l < layers.length - 1; l++) for (const a of nodes[l]) for (const b of nodes[l + 1])
-            beam(g, a.position.toArray(), b.position.toArray(), edgeM, 0.006);
+            beam(g, a.position.toArray(), b.position.toArray(), edgeM, 0.007);
+          const outs = ["1", "4", "7"];
+          const outLabels = outs.map((d, i) => { const s = label(d, "#e8e6e1", 2); s.position.set(0.92, nodes[3][i].position.y, 0); g.add(s); return s; });
+          [["input", -1.1], ["hidden layers", 0], ["output", 0.75]].forEach(([t, x]) => { const s = label(t, "#c4c7cc", 1.1); s.position.set(x, 0.12, 0); g.add(s); });
           return { obj: g, tick: t => {
-            const w = (t * 1.6) % (layers.length + 1.5);
-            nodes.forEach((L, l) => L.forEach(n => {
-              const on = Math.abs(w - l) < 0.6;
-              n.material.color.setHex(on ? BLUE : 0x3a4a66);
-              n.material.emissive.setHex(on ? 0x16305a : 0x000000);
-              n.scale.setScalar(on ? 1.25 : 1);
+            const w = (t * 1.4) % 7;
+            nodes.forEach((L, l) => L.forEach((n, i) => {
+              const answer = l === 3 && i === 2 && w > 3.6;
+              const lit = Math.abs(w - l) < 0.6 || answer;
+              n.material.color.setHex(answer ? GOLD : lit ? BLUE : 0x3a4a66);
+              n.material.emissive.setHex(answer ? 0x3a2a08 : lit ? 0x16305a : 0x000000);
+              n.scale.setScalar(answer ? 1.5 : lit ? 1.25 : 1);
             }));
+            outLabels.forEach((s, i) => { const hit = i === 2 && w > 3.6; s.material.opacity = hit ? 1 : 0.5; s.material.color.setHex(hit ? GOLD : 0xffffff); });
           } };
         },
 
         training() {
           const g = group();
-          const f = (x, z) => 0.12 + 0.9 * (x * x + z * z);
+          const f = (x, z) => 0.12 + 0.45 * (x * x + z * z);
           const geo = new THREE.PlaneGeometry(1.6, 1.6, 32, 32); geo.rotateX(-Math.PI / 2);
           const p = geo.attributes.position;
           for (let i = 0; i < p.count; i++) p.setY(i, f(p.getX(i), p.getZ(i)));
           geo.computeVertexNormals();
           add(g, geo, mat(0x1b2a44, { roughness: 0.6, side: THREE.DoubleSide }));
           add(g, geo.clone(), basic(BLUE, { wireframe: true, transparent: true, opacity: 0.35 }));
-          const ball = add(g, new THREE.SphereGeometry(0.06, 20, 14), basic(0xffffff));
+          const path = s => { const e = Math.pow(s, 1.5), x = 0.68 * e * Math.cos(5 * (1 - s)), z = 0.68 * e * Math.sin(5 * (1 - s)); return new THREE.Vector3(x, f(x, z) + 0.05, z); };
+          const N = 80, pts = []; for (let i = 0; i <= N; i++) pts.push(path(1 - i / N));
+          const trail = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: GOLD }));
+          g.add(trail);
+          const ball = add(g, new THREE.SphereGeometry(0.07, 20, 14), basic(0xffffff));
+          const top = label("loss", "#c4c7cc", 1.3); top.position.set(0.8, 0.95, 0); g.add(top);
+          const bottom = label("minimum", GOLD_CSS, 1.2); bottom.position.set(0, 0.32, 0); g.add(bottom);
           return { obj: g, tick: t => {
-            const u = (t * 0.25) % 1.3, s = 1 - Math.min(u, 1), e = Math.pow(s, 1.5);
-            const x = 0.68 * e * Math.cos(5 * (1 - s)), z = 0.68 * e * Math.sin(5 * (1 - s));
-            ball.position.set(x, f(x, z) + 0.06, z);
+            const u = (t * 0.25) % 1.3, s = 1 - Math.min(u, 1);
+            ball.position.copy(path(s));
+            trail.geometry.setDrawRange(0, Math.floor((1 - s) * N) + 1);
           } };
         },
 
@@ -959,6 +1111,8 @@
           }
           const plane = add(g, new THREE.PlaneGeometry(1.3, 1.1), basic(0xe8e6e1, { transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }), 0, 0.73, 0);
           plane.lookAt(0.7, 0.73 - 0.45, 0);
+          const la = label("class A", "#6aa8ff", 1.2); la.position.set(-0.45, 1.38, 0); g.add(la);
+          const lb = label("class B", GOLD_CSS, 1.2); lb.position.set(0.5, 0.08, 0); g.add(lb);
           return { obj: g, tick: t => { plane.material.opacity = 0.1 + 0.08 * (0.5 + 0.5 * Math.sin(t * 2)); } };
         },
 
@@ -1018,6 +1172,65 @@
           } };
         },
 
+        domain() {
+          const g = group();
+          const s = group(); s.position.y = 0.98; g.add(s);
+          add(s, new THREE.SphereGeometry(0.3, 32, 24), mat(0x0f2a20, { roughness: 0.8 }));
+          add(s, new THREE.IcosahedronGeometry(0.31, 2), basic(ACCENT, { wireframe: true, transparent: true, opacity: 0.5 }));
+          const bar = tex(1024, 136, (x, W, H) => {
+            x.fillStyle = "#1c1f24"; x.fillRect(0, 0, W, H);
+            x.strokeStyle = "#00d084"; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
+            x.fillStyle = "#00d084"; x.fillRect(40, 62, 44, 36);
+            x.lineWidth = 7; x.beginPath(); x.arc(62, 62, 14, Math.PI, 0); x.stroke();
+            x.fillStyle = "#e8e6e1"; x.font = `46px ${MONO}`; x.fillText("chyngyzmalabaev.dpdns.org", 112, 86);
+          });
+          const dark = mat(0x1c1f24, { roughness: 0.5 });
+          add(g, Bx(1.8, 0.24, 0.05), [dark, dark, dark, dark, texMat(bar), dark], 0, 0.42, 0.12);
+          beam(g, [0, 0.54, 0.1], [0, 0.7, 0], mat(0x3a3f47), 0.012);
+          add(g, Bx(0.06, 0.3, 0.05), mat(0x2a2d33), 0, 0.15, 0.1);
+          add(g, Bx(0.5, 0.03, 0.25), mat(0x2a2d33), 0, 0.015, 0.1);
+          return { obj: g, tick: t => { s.rotation.y = t * 0.5; } };
+        },
+        webapps() {
+          const g = group();
+          const br = browser(PAGES.hanger); br.obj.position.x = -0.22; g.add(br.obj);
+          const ph = phoneModel(lockinScreen); ph.obj.scale.setScalar(0.62); ph.obj.position.set(0.68, 0, 0.32); g.add(ph.obj);
+          return { obj: g, tick: t => { br.tick(t); ph.tick(t); } };
+        },
+        fsweb() { return browser(PAGES.fs); },
+        hangerweb() { return browser(PAGES.hanger); },
+        mederxweb() { return browser(PAGES.mederx); },
+        lockin() { return phoneModel(lockinScreen); },
+        github() {
+          const m = ghMark(1);
+          if (!m) return B.gitgraph();
+          const g = group(); m.position.y = 0.86; g.add(m);
+          add(g, Cy(0.04, 0.08, 0.2, 16), mat(0x2a2d33, { metalness: 0.6, roughness: 0.3 }), 0, 0.1, 0);
+          return { obj: g, tick: t => { m.rotation.y = Math.sin(t * 0.9) * 0.6; } };
+        },
+        ghpages() {
+          const base = browser(PAGES.site);
+          const m = ghMark(0.42);
+          if (m) { m.position.set(0.62, 1.2, 0.25); base.obj.add(m); }
+          return { obj: base.obj, tick: t => { base.tick(t); if (m) m.rotation.y = Math.sin(t * 1.2) * 0.7; } };
+        },
+        satbook() { return titledBook("SAT", "Reading & Writing", 0x24406e, "#24406e"); },
+        ortbook() { return titledBook("ORT", "Verbal", 0x1f4e3d, "#1f4e3d"); },
+        ortsheet() { return sheetPencil(bubbleSheet("ORT")); },
+        ortmath() {
+          return sheetPencil((x, w, h) => {
+            x.fillStyle = "#f4f1e8"; x.fillRect(0, 0, w, h);
+            x.fillStyle = "#3a3f47"; x.font = `bold 22px ${MONO}`; x.fillText("ORT · Math", 22, 40);
+            x.font = "21px Georgia, serif";
+            ["1)  2x + 5 = 17", "2)  S = πr²,  r = 3", "3)  a² + b² = c²"].forEach((l, i) => x.fillText(l, 22, 84 + i * 36));
+            x.strokeStyle = "#3a3f47"; x.lineWidth = 3;
+            x.beginPath(); x.moveTo(60, 290); x.lineTo(200, 290); x.lineTo(60, 200); x.closePath(); x.stroke();
+            x.strokeRect(60, 276, 14, 14);
+            x.font = "italic 20px Georgia, serif"; x.fillStyle = "#3a3f47";
+            x.fillText("a", 40, 250); x.fillText("b", 124, 312); x.fillText("c", 136, 238);
+          });
+        },
+
         trophy() {
           const g = group();
           const gold = mat(0xd9b45a, { metalness: 0.75, roughness: 0.28, emissive: 0x2a1f05, side: THREE.DoubleSide });
@@ -1032,6 +1245,7 @@
           return { obj: g, tick: t => { spark.rotation.y = t * 1.5; spark.position.y = 1.36 + Math.sin(t * 2) * 0.04; } };
         }
       };
+      return B;
     }
 
     function addLights(THREE, scene) {
@@ -1074,13 +1288,16 @@
     async function start() {
       if (!webglOK()) throw new Error("no webgl");
       const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+      let SVGLoader = null;
+      try { ({ SVGLoader } = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/SVGLoader.js")); }
+      catch (e) { console.warn("SVGLoader unavailable", e); }
       root.classList.add("has-3d");
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       stage.prepend(renderer.domElement);
-      const kit = makeKit(THREE, renderer);
+      const kit = makeKit(THREE, renderer, SVGLoader);
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
@@ -1152,8 +1369,13 @@
         rimM.position.y = 0.12; rimM.rotation.x = Math.PI / 2; h.add(rimM);
         const lift = new THREE.Group(); lift.position.y = 0.12; h.add(lift);
         const built = (kit[a.model] || kit.globe)();
-        lift.add(built.obj);
         if (built.tick) { ticks.push(built.tick); built.tick(0.4); }
+        {
+          const sz = new THREE.Box3().setFromObject(built.obj).getSize(new THREE.Vector3());
+          const k = Math.min(1, 1.9 / sz.x, 1.75 / sz.y);
+          if (k < 1) built.obj.scale.multiplyScalar(k);
+        }
+        lift.add(built.obj);
         const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.505), new THREE.MeshBasicMaterial({ map: labelTex(a), transparent: true }));
         plate.position.set(0, -0.22, 0.96); plate.rotation.x = -0.25; h.add(plate);
         h.userData = { index: i, phase: i * 1.3, lift, model: built.obj };
@@ -1169,7 +1391,7 @@
         r.setPixelRatio(Math.min(devicePixelRatio, 2));
         r.outputColorSpace = THREE.SRGBColorSpace;
         vStage.prepend(r.domElement);
-        const vkit = makeKit(THREE, r);
+        const vkit = makeKit(THREE, r, SVGLoader);
         const sc = new THREE.Scene();
         addLights(THREE, sc);
         const cam = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
@@ -1203,6 +1425,9 @@
           [...vTabs.children].forEach((b, i) => { b.classList.toggle("on", i === j); b.setAttribute("aria-selected", i === j); });
           $("v-part").textContent = p.title;
           $("v-text").textContent = p.text || "";
+          const link = $("v-link"), L = p.link || a.link;
+          link.hidden = !L;
+          if (L) { link.href = L; link.textContent = L.replace(/^https?:\/\//, "").replace(/\/$/, "") + " →"; }
           rimMat.color.setHex(statusOf(a).hex);
         };
 
@@ -1248,9 +1473,6 @@
           b.addEventListener("click", () => V.show(j));
           vTabs.append(b);
         });
-        const link = $("v-link");
-        if (a.link) { link.hidden = false; link.href = a.link; link.textContent = a.link.replace(/^https?:\/\//, "") + " →"; }
-        else link.hidden = true;
         viewer.hidden = false;
         document.body.style.overflow = "hidden";
         V.running = true;
