@@ -107,6 +107,13 @@
     .detail h3 { font-family: Georgia, serif; font-weight: 400; font-size: 22px; margin: 4px 0 6px; }
     .detail p { color: var(--muted); }
     .detail a { display: inline-block; margin-top: 8px; }
+    .quote { margin-top: 14px; padding-left: 14px; border-left: 2px solid var(--accent); }
+    .goal .quote { border-color: #d9b45a; }
+    .focus .quote { border-color: #6aa8ff; }
+    .quote blockquote { font: italic 18px/1.45 Georgia, "Times New Roman", serif; color: var(--fg); }
+    .quote figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); }
+    .v-story { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line); }
+    .fallback .story { flex-basis: 100%; font-size: 14px; color: var(--muted); }
     /* Fallback list when WebGL is unavailable */
     .has-3d .fallback { display: none; }
     .no-3d .stage, .no-3d .detail, .no-3d .legend { display: none; }
@@ -253,6 +260,7 @@
           <figcaption id="v-photo-cap"></figcaption>
         </figure>
       </div>
+      <div class="v-story" id="v-story"></div>
     </div>
   </div>
 
@@ -266,6 +274,8 @@
     window.ACHIEVEMENTS = [
       { title: "Competitive programming", model: "code", sub: "Olympiad participant · C++", status: "done",
         text: "Started with C++ and algorithmic olympiads — the base for everything else I build.",
+        story: "An olympiad problem starts as a small story: a king, some roads, a shortest path. Then the story falls away and only the idea is left. You try something, it is too slow, you throw it out and look again. The code at the end is often short. Finding it is the real contest.",
+        quote: "A great discovery solves a great problem, but there is a grain of discovery in the solution of any problem.", quoteBy: "George Pólya, How to Solve It, 1945",
         parts: [
           { model: "code", title: "C++", text: "My main language for olympiads: fast, strict and close to the machine." },
           { model: "graph", title: "Graphs", text: "Many olympiad problems are graphs in disguise: cities and roads, states and moves. Here a BFS wave spreads out from one node." },
@@ -274,6 +284,8 @@
       { title: "First Scene", model: "clapper", sub: "Website shipped · Flask + SQLite", status: "done",
         text: "Full website with an admin panel, an online journal and certificates with QR verification.",
         link: "https://firstscene.dpdns.org",
+        story: "Every website has two sides, like a theatre. Visitors see the stage: the pages, the journal, a certificate that proves itself when you scan it. Backstage there is an admin panel, a database and a server that has to be ready every time the curtain goes up. I built both sides.",
+        quote: "All the world's a stage, and all the men and women merely players.", quoteBy: "William Shakespeare, As You Like It",
         parts: [
           { model: "fsweb", title: "The site", text: "A full website I built and launched on its own domain." },
           { model: "dashboard", title: "Admin panel", text: "Content is managed from an admin panel, not by editing code." },
@@ -284,6 +296,8 @@
       { title: "Hanger", model: "hangerRack", sub: "Outfit picker · Flask + SQLite", status: "done",
         text: "A web app that picks today's outfit from your own closet.",
         link: "https://hanger-omega.vercel.app",
+        story: "A full closet and “nothing to wear”: almost everyone knows that morning. Hanger treats it as a search problem. The clothes are already there, so the app does not sell you new ones. It looks through what you own and finds combinations that match the mood you typed.",
+        quote: "Beware of all enterprises that require new clothes, and not rather a new wearer of clothes.", quoteBy: "Henry David Thoreau, Walden, 1854",
         parts: [
           { model: "closet", title: "Closet", text: "Photograph your clothes once, in batches. The dominant color of every item is detected automatically and named: red, beige, denim, burgundy…" },
           { model: "vibe", title: "Vibe", text: "Type how you want to look — “all black”, “formal”, “cozy”. Hanger reads colors, formality, warmth and mood." },
@@ -292,6 +306,8 @@
         ] },
       { title: "Scale models", model: "landmarks", sub: "Big Ben · Eiffel Tower · Tower Bridge", status: "done",
         text: "Built scale models of Big Ben, the Eiffel Tower and Tower Bridge.",
+        story: "In 1887, while the Eiffel Tower was going up, well-known artists signed a public protest against it. Eiffel answered that strength has a beauty of its own. Building the tower, Big Ben and Tower Bridge out of cardboard shows what he meant: the arches and cables are there because something has to hold.",
+        quote: "Is it not true that the very conditions which give strength also conform to the hidden rules of harmony?", quoteBy: "Gustave Eiffel, answering the artists, 1887",
         parts: [
           { model: "landmarks", title: "All three", text: "Three landmarks I built as scale models." },
           { model: "bigbenset", title: "Big Ben", text: "My model of the clock tower with a wing of the Palace of Westminster, made of cardboard and wooden sticks.",
@@ -301,6 +317,8 @@
         ] },
       { title: "Rubik's cubes", model: "rubik", sub: "My collection · 9 puzzles", status: "done",
         text: "My twisty-puzzle collection: cubes from 2×2 up to 6×6, plus a Pyraminx, a Megaminx, a cylinder cube and a mirror cube.",
+        story: "In 1974 Ernő Rubik, a design professor in Budapest, built a cube with turning sides, mixed up the colors and found he could not get them back. It took him about a month to solve his own invention. Each puzzle on this shelf asks the same question in a different shape.",
+        quote: "If you are curious, you will find the puzzles around you. If you are determined, you will solve them.", quoteBy: "Ernő Rubik, Cubed, 2020",
         parts: [
           { model: "cubeShelf", title: "Collection", text: "All nine puzzles from my collection on one shelf." },
           { model: "cube2", title: "2×2", text: "The pocket cube: 8 corner pieces, no fixed centers." },
@@ -315,12 +333,16 @@
         ] },
       { title: "Table tennis", model: "pingpong", sub: "Plays table tennis", status: "done",
         text: "I play table tennis — my sport outside of code.",
+        story: "It began as an after-dinner game in Victorian England: a row of books for a net, two more books for rackets and a golf ball. By 1988 it was an Olympic sport. A rally is just as simple: you miss, you pick up the ball, and the next point starts from zero.",
+        quote: "Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.", quoteBy: "Samuel Beckett, Worstward Ho, 1983",
         parts: [
           { model: "pingpong", title: "Rally", text: "Fast exchanges: reflexes, spin and placement." },
           { model: "paddle", title: "Paddle", text: "Red and black rubber on the two sides, made to put spin on the ball." }
         ] },
       { title: "Machine learning & AI", model: "neural", sub: "Learning", status: "focus",
         text: "Where I'm heading: understanding how models learn, from the math to the code.",
+        story: "In 1950 Alan Turing opened a paper with a simple question: “Can machines think?” He suggested that instead of programming an adult mind, we might build a child's mind and teach it. Machine learning still follows that idea: show examples, measure the mistake, correct a little, repeat.",
+        quote: "We can only see a short distance ahead, but we can see plenty there that needs to be done.", quoteBy: "Alan Turing, Computing Machinery and Intelligence, 1950",
         parts: [
           { model: "neural", title: "Neural networks", text: "A network reads the pixels of a handwritten 7, passes the signal through hidden layers and lights up its answer: 7." },
           { model: "training", title: "Training", text: "Training is gradient descent: the ball is the model, the bowl is its error, and every step moves it a little downhill." },
@@ -328,6 +350,8 @@
         ] },
       { title: "Web & apps", model: "webapps", sub: "Python · Flask · Swift", status: "focus",
         text: "Sites and apps I've built.",
+        story: "At the opening of the London 2012 Olympics, the inventor of the web sat at a computer in the middle of the stadium and sent one short message to the world. It is still the best description of the web: anyone can open a page, and anyone can make one. These are mine.",
+        quote: "This is for everyone.", quoteBy: "Tim Berners-Lee, London, 27 July 2012",
         parts: [
           { model: "fsweb", title: "First Scene", text: "Website with an admin panel, an online journal and QR-verified certificates. Flask + SQLite.", link: "https://firstscene.dpdns.org" },
           { model: "hangerweb", title: "Hanger", text: "Pick today's outfit from your own closet: photograph your clothes once, type a vibe like “all black” or “cozy”, and get three complete outfits. Flask + SQLite + Pillow, no paid APIs.", link: "https://hanger-omega.vercel.app" },
@@ -337,12 +361,16 @@
       { title: "GitHub", model: "github", sub: "@malabaevvchyngyzz", status: "focus",
         text: "My code lives on GitHub, including this site.",
         link: "https://github.com/malabaevvchyngyzz",
+        story: "Git was created in 2005 by Linus Torvalds, because the Linux developers needed a better way to work on the same code. It remembers every step, including the wrong ones. You can read the history of this site the same way: one commit at a time.",
+        quote: "Talk is cheap. Show me the code.", quoteBy: "Linus Torvalds, Linux kernel mailing list, 2000",
         parts: [
           { model: "github", title: "GitHub", text: "My code lives on GitHub: @malabaevvchyngyzz." },
           { model: "gitgraph", title: "Repositories", text: "Commits, branches and merges: every change to this site is a commit." },
           { model: "ghpages", title: "GitHub Pages", text: "This site is hosted for free with GitHub Pages: push a commit and the page updates." }
         ] },
       { title: "IELTS", model: "book", status: "goal",
+        story: "A language is tested in four ways because it lives in four ways: you hear it, read it, write it and say it. Each one opens a different door: a lecture, a book, a letter, a conversation with someone from another country.",
+        quote: "The limits of my language mean the limits of my world.", quoteBy: "Ludwig Wittgenstein, Tractatus Logico-Philosophicus, 1921",
         parts: [
           { model: "headphones", title: "Listening", text: "4 recordings, 40 questions." },
           { model: "book", title: "Reading", text: "3 long texts, 40 questions." },
@@ -350,18 +378,36 @@
           { model: "mic", title: "Speaking", text: "A face-to-face interview in 3 parts." }
         ] },
       { title: "SAT", model: "laptop", status: "goal",
+        story: "The questions are short and the clock is always running. From outside a good answer can look like luck. Usually it is the hundredth time you have met the same idea, only in different clothes.",
+        quote: "In the fields of observation, chance favors only the prepared mind.", quoteBy: "Louis Pasteur, lecture in Lille, 1854",
         parts: [
           { model: "laptop", title: "Digital SAT", text: "Taken on a computer, in two sections." },
           { model: "satbook", title: "Reading and Writing", text: "Short passages with one question each." },
           { model: "calculator", title: "Math", text: "Algebra, advanced math, data analysis and geometry. A calculator is allowed." }
         ] },
       { title: "ORT", model: "ortsheet", status: "goal",
+        story: "Since 2002, school graduates all over Kyrgyzstan have taken the same test to enter university. A village school or a school in the capital, the sheet of paper is the same. One part is about words, the other about numbers, and both ask you to think clearly.",
+        quote: "It is written in the language of mathematics.", quoteBy: "Galileo Galilei on the universe, The Assayer, 1623",
         parts: [
           { model: "ortsheet", title: "ORT", text: "Kyrgyzstan's national university entrance test, written on paper with an answer sheet." },
           { model: "ortmath", title: "Mathematics", text: "The math section of the main test." },
           { model: "ortbook", title: "Verbal", text: "Analogies and sentence completion, reading comprehension and grammar." }
         ] }
     ];
+
+    // Story paragraph and quote of a section, shared by the card, the viewer and the plain list
+    function storyNodes(a) {
+      var out = [];
+      if (a.story) {
+        var p = document.createElement("p"); p.className = "story"; p.textContent = a.story; out.push(p);
+      }
+      if (a.quote) {
+        var f = document.createElement("figure"), q = document.createElement("blockquote"), c = document.createElement("figcaption");
+        f.className = "quote"; q.textContent = "“" + a.quote + "”"; c.textContent = "— " + a.quoteBy;
+        f.append(q, c); out.push(f);
+      }
+      return out;
+    }
 
     // Plain list, used when 3D is not available
     (function () {
@@ -376,6 +422,8 @@
           li.firstChild.textContent = mark; li.firstChild.appendChild(l);
         } else li.firstChild.textContent = mark + a.title;
         li.lastChild.textContent = a.sub || "";
+        li.className += " " + a.status;
+        li.append(...storyNodes(a));
         ul.appendChild(li);
       });
     })();
@@ -1922,6 +1970,9 @@
         vPanel.className = "v-panel " + a.status;
         const tag = $("v-tag"); tag.className = "k " + a.status; tag.textContent = statusOf(a).word;
         $("v-title").textContent = a.title;
+        const sh = document.createElement("h4"); sh.textContent = "The story";
+        $("v-story").replaceChildren(sh, ...storyNodes(a));
+        vPanel.scrollTop = 0;
         vTabs.innerHTML = "";
         vTabs.setAttribute("role", "tablist");
         a.parts.forEach((p, j) => {
@@ -1990,12 +2041,15 @@
       function showDetail(i) {
         const a = items[i];
         detail.innerHTML = "";
+        detail.className = "detail " + a.status;
         const k = document.createElement("span");
         k.className = "k " + a.status;
         k.textContent = statusOf(a).word;
         const h = document.createElement("h3"); h.textContent = a.title;
         detail.append(k, h);
         if (a.text) { const p = document.createElement("p"); p.textContent = a.text; detail.append(p); }
+        const [story, quote] = storyNodes(a);
+        if (story) { story.style.marginTop = "10px"; detail.append(story, quote); }
         if (a.link) {
           const l = document.createElement("a");
           l.href = a.link; l.textContent = a.link.replace(/^https?:\/\//, "") + " →";
