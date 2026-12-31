@@ -317,10 +317,11 @@
         ] },
       { title: "Rubik's cubes", model: "rubik", sub: "My collection · 9 puzzles", status: "done",
         text: "My twisty-puzzle collection: cubes from 2×2 up to 6×6, plus a Pyraminx, a Megaminx, a cylinder cube and a mirror cube.",
-        story: "In 1974 Ernő Rubik, a design professor in Budapest, built a cube with turning sides, mixed up the colors and found he could not get them back. It took him about a month to solve his own invention. Each puzzle on this shelf asks the same question in a different shape.",
+        story: "In 1974 Ernő Rubik, a design professor in Budapest, built a cube with turning sides, mixed up the colors and found he could not get them back. It took him about a month to solve his own invention. Each puzzle on this shelf asks the same question in a different shape. MCube, my 3D trainer, is there so that learning the answer does not have to take a month.",
         quote: "If you are curious, you will find the puzzles around you. If you are determined, you will solve them.", quoteBy: "Ernő Rubik, Cubed, 2020",
         parts: [
           { model: "cubeShelf", title: "Collection", text: "All nine puzzles from my collection on one shelf." },
+          { model: "mcubeweb", title: "MCube", text: "A 3D Rubik's Cube trainer in the browser. Scramble the cube and turn it by hand, learn to solve it with beginner and CFOP lessons, drill the OLL and PLL cases until they stick, and time your solves. In Russian and English.", link: "https://mccube.netlify.app" },
           { model: "cube2", title: "2×2", text: "The pocket cube: 8 corner pieces, no fixed centers." },
           { model: "rubik", title: "3×3", text: "The classic: about 43 quintillion possible positions." },
           { model: "cube4", title: "4×4", text: "No fixed centers, and parity cases that never happen on a 3×3." },
@@ -355,6 +356,7 @@
         parts: [
           { model: "fsweb", title: "First Scene", text: "Website with an admin panel, an online journal and QR-verified certificates. Flask + SQLite.", link: "https://firstscene.dpdns.org" },
           { model: "hangerweb", title: "Hanger", text: "Pick today's outfit from your own closet: photograph your clothes once, type a vibe like “all black” or “cozy”, and get three complete outfits. Flask + SQLite + Pillow, no paid APIs.", link: "https://hanger-omega.vercel.app" },
+          { model: "mcubeweb", title: "MCube", text: "A 3D Rubik's Cube trainer in the browser. Scramble the cube and turn it by hand, learn to solve it with beginner and CFOP lessons, drill the OLL and PLL cases until they stick, and time your solves. In Russian and English.", link: "https://mccube.netlify.app" },
           { model: "mederxweb", title: "MederX", text: "Site for MederX 2027, an international tournament for school and university students: olympiads, hackathons and robot competitions.", link: "https://chyngyzmalabaev.dpdns.org/mederx/" },
           { model: "lockin", title: "Lock In", text: "An iPhone app with a home-screen widget, written in Swift." }
         ] },
@@ -1013,6 +1015,30 @@
             x.fillStyle = o[2]; x.fillRect(bx + 40, 296, 30, 12); x.fillRect(bx + 74, 296, 30, 12);
           });
         },
+        mcube(x, W, H) {
+          x.fillStyle = "#0f1226"; x.fillRect(0, 0, W, H); chrome(x, W, "mccube.netlify.app");
+          x.fillStyle = "#ffffff"; x.font = "bold 40px Segoe UI, sans-serif"; x.fillText("MCube", 24, 96);
+          x.fillStyle = "#b7a6ff"; x.font = `15px ${MONO}`; x.fillText("3D cube trainer", 26, 124);
+          ["Simulator", "Learn", "Timer", "OLL / PLL"].forEach((t, i) => {
+            const bx = 24 + (i % 2) * 124, by = 146 + Math.floor(i / 2) * 88;
+            x.fillStyle = "#1b2040"; x.fillRect(bx, by, 114, 78);
+            x.fillStyle = "#b7a6ff"; x.fillRect(bx + 12, by + 14, 22, 22);
+            x.fillStyle = "#e8ecf8"; x.font = "bold 16px Segoe UI, sans-serif"; x.fillText(t, bx + 12, by + 62);
+          });
+          // isometric cube: top, left and right faces, 3×3 stickers each
+          const cx = 390, cy = 208, u = 28, v = 16, d = 32;
+          const face = (ox, oy, ax, ay, bx, by, cols) => {
+            for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+              const q = (a, b) => [ox + a * ax + b * bx, oy + a * ay + b * by], e = 0.07;
+              x.fillStyle = cols[(i * 2 + j * 5) % cols.length]; x.beginPath();
+              x.moveTo(...q(i + e, j + e)); x.lineTo(...q(i + 1 - e, j + e)); x.lineTo(...q(i + 1 - e, j + 1 - e)); x.lineTo(...q(i + e, j + 1 - e));
+              x.closePath(); x.fill();
+            }
+          };
+          face(cx, cy - 6 * v, u, v, -u, v, ["#ffd500", "#ffffff", "#ffd500", "#009b48"]);
+          face(cx - 3 * u, cy - 3 * v, u, v, 0, d, ["#009b48", "#ff5800", "#009b48", "#0046ad"]);
+          face(cx, cy, u, -v, 0, d, ["#b71234", "#0046ad", "#b71234", "#ffd500"]);
+        },
         mederx(x, W, H) {
           x.fillStyle = "#0b1430"; x.fillRect(0, 0, W, H); chrome(x, W, "chyngyzmalabaev.dpdns.org/mederx");
           x.fillStyle = "#ffffff"; x.font = "bold 42px Segoe UI, sans-serif"; x.fillText("MederX 2027", 24, 98);
@@ -1661,6 +1687,7 @@
         },
         fsweb() { return browser(PAGES.fs); },
         hangerweb() { return browser(PAGES.hanger); },
+        mcubeweb() { return browser(PAGES.mcube); },
         mederxweb() { return browser(PAGES.mederx); },
         lockin() { return phoneModel(lockinScreen); },
         github() {
