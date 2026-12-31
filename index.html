@@ -114,6 +114,7 @@
     .quote figcaption { margin-top: 6px; font-size: 12px; color: var(--muted); }
     .detail .hook, .fallback .hook, .v-panel .v-hook { font: 400 19px/1.35 Georgia, "Times New Roman", serif; color: var(--fg); max-width: none; }
     .v-panel .v-hook { margin-top: 6px; padding-right: 30px; }
+    .v-panel .v-about { margin-top: 4px; }
     .fallback .hook { flex-basis: 100%; }
     .v-story { margin-top: 20px; padding-top: 4px; border-top: 1px solid var(--line); }
     .fallback .story { flex-basis: 100%; font-size: 14px; color: var(--muted); }
@@ -231,7 +232,7 @@
       </div>
       <div class="detail" id="detail" aria-live="polite">
         <span class="k done">select a model</span>
-        <h3>Twelve models. Each one hides a story.</h3>
+        <h3>This is my life in twelve models.</h3>
         <p>Pick one and see what is inside. Green is done, gold is in progress, blue is what I'm focused on.</p>
       </div>
       <ul class="fallback" id="fallback"></ul>
@@ -247,6 +248,7 @@
       <span class="k" id="v-tag"></span>
       <h3 id="v-title"></h3>
       <p class="v-hook" id="v-hook"></p>
+      <p class="v-about" id="v-about"></p>
       <div class="v-stage" id="v-stage"><span class="hint">drag to rotate</span></div>
       <div class="v-nav">
         <button id="v-prev" type="button" aria-label="Previous">←</button>
@@ -274,153 +276,141 @@
   </div>
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
   <script>
-    // ---- Edit this list to add achievements. hook: the one-line opener shown first. status: "done", "goal" or "focus". ----
+    // ---- Edit this list to add achievements. hook: the one-line opener shown first; about: one or two sentences about me. Tabs without a hook show only their name. status: "done", "goal" or "focus". ----
     window.ACHIEVEMENTS = [
       { title: "Competitive programming", model: "code", sub: "Olympiad participant · C++", status: "done",
-        hook: "The judge never accepts “almost”.",
-        storyTitle: "A king, some roads and a trap",
-        story: "An olympiad problem begins like a fairy tale: a king, some roads, a shortest path. Then the trap closes. Your first idea is right but too slow, your second is fast but wrong. You throw both away and look again. The code at the end is often short. Finding it is the real contest.",
+        hook: "Before the websites, there were olympiad problems.",
+        about: "C++ and olympiads came first for me. Everything else on this page grew out of them.",
         quote: "A great discovery solves a great problem, but there is a grain of discovery in the solution of any problem.", quoteBy: "George Pólya, How to Solve It, 1945",
         parts: [
-          { model: "code", title: "C++", hook: "It trusts you completely. That's the danger.", text: "C++ will not stop you from making a mistake, and it will not slow you down either. It is my main language for olympiads." },
-          { model: "graph", title: "Graphs", hook: "Your city, your friends, a maze: all the same picture.", text: "Dots and lines. Many olympiad problems are graphs in disguise. Watch the wave: breadth-first search starts at one node and reaches everything step by step." },
-          { model: "sorting", title: "Algorithms", hook: "Same computer. Same answer. Hours or milliseconds.", text: "The only difference is the idea behind the code. Here bubble sort, one of the simplest and slowest, puts the bars in order one swap at a time." }
+          { model: "code", title: "C++", hook: "The language I compete in." },
+          { model: "graph", title: "Graphs" },
+          { model: "sorting", title: "Algorithms" }
         ] },
       { title: "First Scene", model: "clapper", sub: "Website shipped · Flask + SQLite", status: "done",
         link: "https://firstscene.dpdns.org",
-        hook: "You see the stage. I built the backstage too.",
-        storyTitle: "Before the curtain goes up",
-        story: "Every website has two sides, like a theatre. Visitors see the stage: the pages, the journal, a certificate that proves itself when you scan it. Behind the curtain there is an admin panel, a database and a server that must be ready every single time. Nobody claps for the backstage. Without it there is no show.",
+        hook: "I put this site on the internet with a budget of zero.",
+        about: "A journal, an admin panel and certificates you can check by QR code. Free server, free domain, real website.",
         quote: "All the world's a stage, and all the men and women merely players.", quoteBy: "William Shakespeare, As You Like It",
         parts: [
-          { model: "fsweb", title: "The site", hook: "From an empty file to a real address on the internet.", text: "I built the whole site and launched it on its own domain. Go in, it's open." },
-          { model: "dashboard", title: "Admin panel", hook: "Change the whole site without touching the code.", text: "Everything on the pages is managed from one panel. The programmer can finally sleep." },
-          { model: "journal", title: "Online journal", hook: "A journal that never runs out of paper.", text: "It lives inside the site, so a new piece is one click away from its readers." },
-          { model: "certificate", title: "QR certificates", hook: "Try to fake this one.", text: "Every certificate carries a QR code. Scan it, and the site itself tells you whether it is real." },
-          { model: "database", title: "Flask + SQLite", hook: "The part nobody sees, and everything stands on.", text: "Python and Flask do the thinking, SQLite does the remembering, PythonAnywhere keeps it online." }
+          { model: "fsweb", title: "The site", hook: "It's live. Go in.", text: "I built it and launched it on its own domain." },
+          { model: "dashboard", title: "Admin panel", hook: "I can change the whole site without opening the code." },
+          { model: "journal", title: "Online journal", hook: "I gave the site its own journal." },
+          { model: "certificate", title: "QR certificates", hook: "I made certificates you can check with your phone.", text: "Scan the code and the site tells you if it is real." },
+          { model: "database", title: "Flask + SQLite", hook: "This is what I built it with.", text: "Python and Flask, a SQLite database, and free hosting on PythonAnywhere." }
         ] },
       { title: "Hanger", model: "hangerRack", sub: "Outfit picker · Flask + SQLite", status: "done",
         link: "https://hanger-omega.vercel.app",
-        hook: "“I have nothing to wear,” said the full closet.",
-        storyTitle: "The morning problem",
-        story: "The closet is full, the clock is ticking, and there is still “nothing to wear”. Hanger treats that morning as a search problem. It does not sell you anything. It looks through the clothes you already own and finds the combinations you walked past.",
+        hook: "I built an app that answers “what do I wear today?”",
+        about: "It works with the clothes you already own, and I made it without a single paid service.",
         quote: "Beware of all enterprises that require new clothes, and not rather a new wearer of clothes.", quoteBy: "Henry David Thoreau, Walden, 1854",
         parts: [
-          { model: "closet", title: "Closet", hook: "Your closet, now with a memory.", text: "Photograph your clothes once, in batches. Hanger finds the main color of every item and names it: red, beige, denim, burgundy…" },
-          { model: "vibe", title: "Vibe", hook: "Type a mood. Get dressed.", text: "“All black”, “formal”, “cozy”: Hanger reads color, formality, warmth and mood from a few words." },
-          { model: "outfits", title: "Outfits", hook: "Three answers to “what do I wear?”", text: "Three complete outfits from your own clothes, scored on how well the colors work together and how well they fit the vibe." },
-          { model: "hangerweb", title: "The app", hook: "No paid services. No API keys. Still has taste.", text: "The whole thing runs on Flask, SQLite and Pillow." }
+          { model: "closet", title: "Closet", hook: "I made it see your clothes.", text: "Take photos once, and it names the main color of each item by itself." },
+          { model: "vibe", title: "Vibe", hook: "Type “cozy”. It understands.", text: "Or “formal”, or “all black”." },
+          { model: "outfits", title: "Outfits", hook: "Three outfits, picked by my own scoring.", text: "It checks how well the colors go together and how well they fit your mood." },
+          { model: "hangerweb", title: "The app", hook: "Try it on your own closet.", text: "Flask, SQLite and Pillow. No paid services, no API keys." }
         ] },
       { title: "Scale models", model: "landmarks", sub: "Big Ben · Eiffel Tower · Tower Bridge", status: "done",
-        hook: "London and Paris fit on my table.",
-        storyTitle: "The tower Paris didn't want",
-        story: "In 1887 well-known artists signed a public protest against a new tower in Paris. Today it is hard to imagine the city without it. Eiffel's answer to them was that strength has a beauty of its own. Build his tower out of cardboard and you see it: every arch is there because something has to hold.",
+        hook: "I built London and Paris out of cardboard.",
+        about: "Big Ben, the Eiffel Tower and Tower Bridge, made by hand.",
         quote: "Is it not true that the very conditions which give strength also conform to the hidden rules of harmony?", quoteBy: "Gustave Eiffel, answering the artists, 1887",
         parts: [
-          { model: "landmarks", title: "All three", hook: "Three giants, zero plane tickets.", text: "Big Ben, the Eiffel Tower and Tower Bridge, all built by me as scale models." },
-          { model: "bigbenset", title: "Big Ben", hook: "Big Ben is not the tower. It's the bell inside.", text: "The name stuck to the whole clock tower anyway. My model has the tower and a wing of the Palace of Westminster, made of cardboard and wooden sticks.",
+          { model: "landmarks", title: "All three", hook: "Three landmarks, one pair of hands." },
+          { model: "bigbenset", title: "Big Ben", hook: "The photo is the real one. Mine, I mean.", text: "Cardboard and wooden sticks, with a wing of the Palace of Westminster next to the tower.",
             photo: "img/bigben-model.jpg", photoAlt: "Handmade model of Big Ben and part of the Palace of Westminster", caption: "The real model · tap to enlarge" },
-          { model: "eiffel", title: "Eiffel Tower", hook: "The real one took 2.5 million rivets. Mine took a black marker.", text: "Cardboard covered with white paper, with the iron lattice drawn on by hand." },
-          { model: "towerbridge", title: "Tower Bridge", hook: "In 1952 a double-decker bus jumped this bridge.", text: "The road began to rise with the number 78 still on it, so the driver kept going and cleared the gap. My cardboard version has the two towers, the high walkways and the cables. No buses so far." }
+          { model: "eiffel", title: "Eiffel Tower", hook: "Paris used iron. I used a black marker.", text: "Cardboard covered with white paper, and the whole lattice drawn in marker." },
+          { model: "towerbridge", title: "Tower Bridge", hook: "Cardboard again, this time with cables.", text: "Two towers, the bridge between them and the cables that hold it." }
         ] },
       { title: "Rubik's cubes", model: "rubik", sub: "My collection · 9 puzzles", status: "done",
-        hook: "Its inventor needed a month to solve it.",
-        storyTitle: "The man who got lost in his own cube",
-        story: "In 1974 Ernő Rubik, a design professor in Budapest, built a cube with turning sides. He mixed up the colors, tried to put them back and could not. There was no guide and nobody to ask, because he was the first person in the world with this problem. It took him about a month.",
+        hook: "One cube wasn't enough for me. I have nine.",
+        about: "From a 2×2 to a mirror cube. Then I built my own trainer, MCube.",
         quote: "If you are curious, you will find the puzzles around you. If you are determined, you will solve them.", quoteBy: "Ernő Rubik, Cubed, 2020",
         parts: [
-          { model: "cubeShelf", title: "Collection", hook: "Nine puzzles. Not one of them wants to be solved.", text: "My whole collection on one shelf, from the 2×2 to the mirror cube." },
-          { model: "mcubeweb", title: "MCube", hook: "Your cube is solvable. You just need a coach.", text: "MCube is my 3D trainer in the browser. Scramble the cube, turn it by hand, take beginner or CFOP lessons, drill OLL and PLL cases until your fingers know them, then race the timer. In Russian and English.", link: "https://mccube.netlify.app" },
-          { model: "cube2", title: "2×2", hook: "Looks like a toy. Hides 3,674,160 positions.", text: "Only 8 corner pieces and no fixed centers to tell you where a color belongs." },
-          { model: "rubik", title: "3×3", hook: "43 quintillion positions. One is right.", text: "Check one every second and the age of the universe would not be enough. That is why you learn a method." },
-          { model: "cube4", title: "4×4", hook: "You are almost done. Then it shows you something impossible.", text: "That is parity: a position that can never happen on a 3×3. The 4×4 also has no fixed centers, so even the colors are yours to place." },
-          { model: "cube5", title: "5×5", hook: "Before you solve it, you have to build it.", text: "Every center is a block of 9 pieces that must be put together first. Only then does it start to behave like a 3×3." },
-          { model: "cube6", title: "6×6", hook: "More positions than atoms in the visible universe.", text: "The number has 117 digits. Every face hides a 4×4 block of centers, and the parity from the 4×4 comes back too." },
-          { model: "pyraminx", title: "Pyraminx", hook: "A cube puzzle that forgot to be a cube.", text: "Four faces, four colors, and tips that spin on their own." },
-          { model: "megaminx", title: "Megaminx", hook: "Twelve faces. Just when you thought six was a lot.", text: "A dodecahedron with 50 moving pieces. The ideas of the 3×3 still work here, there is just much more of everything." },
-          { model: "cylinder", title: "Cylinder", hook: "It's a 3×3 in disguise.", text: "The same mechanism, cut into a cylinder. Your hands know it. Your eyes don't." },
-          { model: "mirror", title: "Mirror cube", hook: "One color. Now solve it.", text: "All the stickers are silver and every piece has a different size, so you solve it by shape. One turn and it stops being a cube at all." }
+          { model: "cubeShelf", title: "Collection", hook: "My nine, all together." },
+          { model: "mcubeweb", title: "MCube", hook: "I built my own cube trainer.", text: "A 3D cube to turn, lessons, OLL and PLL drills and a timer, all on one site. In Russian and English.", link: "https://mccube.netlify.app" },
+          { model: "cube2", title: "2×2" },
+          { model: "rubik", title: "3×3" },
+          { model: "cube4", title: "4×4" },
+          { model: "cube5", title: "5×5" },
+          { model: "cube6", title: "6×6" },
+          { model: "pyraminx", title: "Pyraminx" },
+          { model: "megaminx", title: "Megaminx" },
+          { model: "cylinder", title: "Cylinder" },
+          { model: "mirror", title: "Mirror cube" }
         ] },
       { title: "Table tennis", model: "pingpong", sub: "Plays table tennis", status: "done",
-        hook: "The ball weighs 2.7 grams. Try to control it.",
-        storyTitle: "It started with books and a golf ball",
-        story: "Victorian England, after dinner. Somebody stands a row of books across the table as a net, takes two more books as rackets and serves a golf ball. By 1988 that joke was an Olympic sport. The best part has not changed: you miss, you pick up the ball, and the next point is a new chance.",
+        hook: "My sport has a table, a net and no keyboard.",
+        about: "I play table tennis. It's my life outside of code.",
         quote: "Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.", quoteBy: "Samuel Beckett, Worstward Ho, 1983",
         parts: [
-          { model: "pingpong", title: "Rally", hook: "Blink, and the point is over.", text: "Reflexes, spin and placement, all decided before you have time to think. My sport outside of code." },
-          { model: "paddle", title: "Paddle", hook: "The two colors are not a style. They're a rule.", text: "The two sides can play very differently, so your opponent has the right to see which one is coming." }
+          { model: "pingpong", title: "Rally" },
+          { model: "paddle", title: "Paddle" }
         ] },
       { title: "Machine learning & AI", model: "neural", sub: "Learning", status: "focus",
-        hook: "Nobody tells it the rules. It finds them.",
-        storyTitle: "“Can machines think?”",
-        story: "Alan Turing opened a paper with that question in 1950, when computers filled whole rooms. His idea was bold: do not program an adult mind, build a child's mind and teach it. Machine learning still works this way. Show examples, measure the mistake, correct a little, repeat. This is where I'm heading.",
+        hook: "I don't just want to use AI. I want to know how it learns.",
+        about: "This is where I'm heading: computer science, AI and machine learning. I'm learning it now, from the math to the code.",
         quote: "We can only see a short distance ahead, but we can see plenty there that needs to be done.", quoteBy: "Alan Turing, Computing Machinery and Intelligence, 1950",
         parts: [
-          { model: "neural", title: "Neural networks", hook: "You see a 7. It sees a grid of numbers.", text: "The pixels go in, the signal passes through hidden layers, and one answer lights up at the end: 7." },
-          { model: "training", title: "Training", hook: "It learns by being wrong, thousands of times.", text: "The ball is the model and the height is its error. Gradient descent moves it a little downhill with every step." },
-          { model: "clusters", title: "Data", hook: "Two crowds of points. Where would you draw the line?", text: "That is the question a model answers when it learns to tell one class from another. Better data, better line." }
+          { model: "neural", title: "Neural networks" },
+          { model: "training", title: "Training" },
+          { model: "clusters", title: "Data" }
         ] },
       { title: "Web & apps", model: "webapps", sub: "Python · Flask · Swift", status: "focus",
-        hook: "Ideas are free. These ones have links.",
-        storyTitle: "One message to the whole world",
-        story: "London, 2012, the Olympic opening ceremony. In the middle of the stadium a man sits at a computer and types one short message. He is Tim Berners-Lee, and he invented the web. His message is still its best description: anyone can open a page, and anyone can make one. These are mine.",
+        hook: "My ideas don't stay in my head. I build them.",
+        about: "Four sites and an iPhone app so far.",
         quote: "This is for everyone.", quoteBy: "Tim Berners-Lee, London, 27 July 2012",
         parts: [
-          { model: "fsweb", title: "First Scene", hook: "A site with a backstage.", text: "An admin panel, an online journal and certificates you can check by QR code. Built with Flask and SQLite.", link: "https://firstscene.dpdns.org" },
-          { model: "hangerweb", title: "Hanger", hook: "Your closet is full. This app proves it.", text: "Photograph your clothes once, type a vibe like “all black” or “cozy”, and get three complete outfits. Flask, SQLite and Pillow, no paid APIs.", link: "https://hanger-omega.vercel.app" },
-          { model: "mcubeweb", title: "MCube", hook: "Your cube is solvable. You just need a coach.", text: "MCube is my 3D trainer in the browser. Scramble the cube, turn it by hand, take beginner or CFOP lessons, drill OLL and PLL cases until your fingers know them, then race the timer. In Russian and English.", link: "https://mccube.netlify.app" },
-          { model: "mederxweb", title: "MederX", hook: "Olympiads, hackathons and robots walk into one tournament.", text: "The site for MederX 2027, an international tournament for school and university students.", link: "https://chyngyzmalabaev.dpdns.org/mederx/" },
-          { model: "lockin", title: "Lock In", hook: "The phone distracts you. This app is on your side.", text: "An iPhone app with a home-screen widget, written in Swift." }
+          { model: "fsweb", title: "First Scene", hook: "A full website on a budget of zero.", text: "Journal, admin panel and QR certificates. Flask and SQLite.", link: "https://firstscene.dpdns.org" },
+          { model: "hangerweb", title: "Hanger", hook: "I built an app that picks your outfit.", text: "From your own closet, by mood. Flask, SQLite and Pillow.", link: "https://hanger-omega.vercel.app" },
+          { model: "mcubeweb", title: "MCube", hook: "I built my own cube trainer.", text: "A 3D cube to turn, lessons, OLL and PLL drills and a timer, all on one site. In Russian and English.", link: "https://mccube.netlify.app" },
+          { model: "mederxweb", title: "MederX", hook: "I made the site for an international tournament.", text: "MederX 2027: olympiads, hackathons and robot competitions for school and university students.", link: "https://chyngyzmalabaev.dpdns.org/mederx/" },
+          { model: "lockin", title: "Lock In", hook: "Then I left the browser and made an iPhone app.", text: "It has its own home-screen widget and is written in Swift." }
         ] },
       { title: "GitHub", model: "github", sub: "@malabaevvchyngyzz", status: "focus",
         link: "https://github.com/malabaevvchyngyzz",
-        hook: "Every mistake I fixed is still there. Go look.",
-        storyTitle: "The tool that remembers everything",
-        story: "In 2005 the Linux developers needed a better way to work on the same code, so Linus Torvalds made one: Git. It remembers every step, including the wrong ones. This site has the same kind of diary. Scroll back and you can watch it grow, one commit at a time.",
+        hook: "Don't take my word for it. Read my code.",
+        about: "My public projects are here, this site included.",
         quote: "Talk is cheap. Show me the code.", quoteBy: "Linus Torvalds, Linux kernel mailing list, 2000",
         parts: [
-          { model: "github", title: "GitHub", hook: "Don't take my word for it. Read the code.", text: "My public projects live here: @malabaevvchyngyzz." },
-          { model: "gitgraph", title: "Repositories", hook: "A time machine for code.", text: "Commits, branches and merges. Break something today, go back to yesterday. Every change to this site is a commit." },
-          { model: "ghpages", title: "GitHub Pages", hook: "One push, and the page you're reading changes.", text: "This site is hosted for free with GitHub Pages. No server to look after." }
+          { model: "github", title: "GitHub", hook: "This is me: @malabaevvchyngyzz." },
+          { model: "gitgraph", title: "Repositories", hook: "You can see every change I made to this site." },
+          { model: "ghpages", title: "GitHub Pages", hook: "I keep this whole site online for free.", text: "GitHub Pages and a free domain." }
         ] },
       { title: "IELTS", model: "book", status: "goal",
-        hook: "Four ways to prove you speak a language.",
-        storyTitle: "Four doors",
-        story: "A language lives in four places: in your ears, in your eyes, in your hand and on your tongue. Each one opens a different door: a lecture, a book, a letter, a conversation with a stranger on the other side of the world. This exam knocks on all four in one go.",
+        hook: "I'm working on this one right now.",
+        about: "English is part of my road to computer science.",
         quote: "The limits of my language mean the limits of my world.", quoteBy: "Ludwig Wittgenstein, Tractatus Logico-Philosophicus, 1921",
         parts: [
-          { model: "headphones", title: "Listening", hook: "You hear it once. That's it.", text: "4 recordings, 40 questions, no replay button." },
-          { model: "book", title: "Reading", hook: "60 minutes, 3 long texts, 40 questions.", text: "The answer is always somewhere on the page. So is the clock, somewhere in your head." },
-          { model: "writing", title: "Writing", hook: "A blank page and one hour.", text: "Two tasks, and the second is an essay where you need an opinion and the words to defend it." },
-          { model: "mic", title: "Speaking", hook: "No screen. No options A, B, C. Just a person asking you questions.", text: "A live interview in 3 parts, 11 to 14 minutes long." }
+          { model: "headphones", title: "Listening" },
+          { model: "book", title: "Reading" },
+          { model: "writing", title: "Writing" },
+          { model: "mic", title: "Speaking" }
         ] },
       { title: "SAT", model: "laptop", status: "goal",
-        hook: "The test that changes while you take it.",
-        storyTitle: "It only looks like luck",
-        story: "Someone answers a hard question in ten seconds, and from outside it looks like luck. Look closer. They have met this idea a hundred times, each time in different clothes, and today they simply recognized it.",
+        hook: "Not finished yet. Neither am I.",
+        about: "I'm preparing for it now.",
         quote: "In the fields of observation, chance favors only the prepared mind.", quoteBy: "Louis Pasteur, lecture in Lille, 1854",
         parts: [
-          { model: "laptop", title: "Digital SAT", hook: "Do well, and it gets harder.", text: "Each section has two parts, and the second one adapts to how you did in the first." },
-          { model: "satbook", title: "Reading and Writing", hook: "One short text. One question. Next.", text: "54 questions in 64 minutes. No time to fall asleep over a long passage." },
-          { model: "calculator", title: "Math", hook: "You can use a calculator. It won't save you.", text: "Algebra, advanced math, data analysis and geometry. The calculator counts, you still have to think." }
+          { model: "laptop", title: "Digital SAT" },
+          { model: "satbook", title: "Reading and Writing" },
+          { model: "calculator", title: "Math" }
         ] },
       { title: "ORT", model: "ortsheet", status: "goal",
-        hook: "One test. The whole country opens the same page.",
-        storyTitle: "The same sheet for everyone",
-        story: "Since 2002, school graduates from every corner of Kyrgyzstan have sat down to the same test to enter university. A village in the mountains or a school in the capital, it makes no difference to the sheet of paper. It asks everyone the same thing: can you think?",
+        hook: "My country's test. My turn.",
+        about: "I'm preparing for it now.",
         quote: "It is written in the language of mathematics.", quoteBy: "Galileo Galilei on the universe, The Assayer, 1623",
         parts: [
-          { model: "ortsheet", title: "ORT", hook: "Paper, pen, and very quiet rooms.", text: "Kyrgyzstan's national university entrance test, written by hand on an answer sheet." },
-          { model: "ortmath", title: "Mathematics", hook: "The numbers don't care what language you speak.", text: "The math section of the main test: less about long formulas, more about seeing the short way." },
-          { model: "ortbook", title: "Verbal", hook: "Bird is to nest as human is to…?", text: "Analogies, sentence completion, reading comprehension and grammar. Easy, until all the options look right." }
+          { model: "ortsheet", title: "ORT" },
+          { model: "ortmath", title: "Mathematics" },
+          { model: "ortbook", title: "Verbal" }
         ] }
     ];
 
-    // Story paragraph and quote of a section, shared by the card, the viewer and the plain list
+    // Short personal note and quote of a section, shared by the card, the viewer and the plain list
     function storyNodes(a) {
       var out = [];
-      if (a.story) {
-        var p = document.createElement("p"); p.className = "story"; p.textContent = a.story; out.push(p);
+      if (a.about) {
+        var p = document.createElement("p"); p.className = "story"; p.textContent = a.about; out.push(p);
       }
       if (a.quote) {
         var f = document.createElement("figure"), q = document.createElement("blockquote"), c = document.createElement("figcaption");
@@ -1971,6 +1961,7 @@
           [...vTabs.children].forEach((b, i) => { b.classList.toggle("on", i === j); b.setAttribute("aria-selected", i === j); });
           $("v-part").textContent = p.hook || p.title;
           $("v-text").textContent = p.text || "";
+          $("v-text").hidden = !p.text;
           const link = $("v-link"), L = p.link || a.link;
           link.hidden = !L;
           if (L) { link.href = L; link.textContent = L.replace(/^https?:\/\//, "").replace(/\/$/, "") + " →"; }
@@ -2018,8 +2009,8 @@
         const tag = $("v-tag"); tag.className = "k " + a.status; tag.textContent = statusOf(a).word;
         $("v-title").textContent = a.title;
         $("v-hook").textContent = a.hook || "";
-        const sh = document.createElement("h4"); sh.textContent = a.storyTitle || "The story";
-        $("v-story").replaceChildren(sh, ...storyNodes(a));
+        $("v-about").textContent = a.about || "";
+        $("v-story").replaceChildren(...storyNodes(a).filter(n => n.tagName === "FIGURE"));
         vPanel.scrollTop = 0;
         vTabs.innerHTML = "";
         vTabs.setAttribute("role", "tablist");
