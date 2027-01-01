@@ -227,13 +227,12 @@
       </div>
       <div class="legend" aria-hidden="true">
         <span class="done"><i></i>achieved</span>
-        <span class="goal"><i></i>in progress</span>
         <span class="focus"><i></i>focus · projects · links</span>
       </div>
       <div class="detail" id="detail" aria-live="polite">
         <span class="k done">select a model</span>
         <h3>This is my life in twelve models.</h3>
-        <p>Pick one and see what is inside. Green is done, gold is in progress, blue is what I'm focused on.</p>
+        <p>Pick one and see what is inside. Green is what I've done, blue is what I'm focused on.</p>
       </div>
       <ul class="fallback" id="fallback"></ul>
     </section>
@@ -278,24 +277,24 @@
   <script>
     // ---- Edit this list to add achievements. hook: the one-line opener shown first; about: one or two sentences about me. Tabs without a hook show only their name. status: "done", "goal" or "focus". ----
     window.ACHIEVEMENTS = [
-      { title: "Competitive programming", model: "code", sub: "Olympiad participant · C++", status: "done",
-        hook: "Before the websites, there were olympiad problems.",
-        about: "C++ and olympiads came first for me. Everything else on this page grew out of them.",
+      { title: "Competitive programming", model: "code", sub: "IT Cup 2023 finalist · C++", status: "done",
+        hook: "In 8th grade I made the national programming final.",
+        about: "Kyrgyzstan IT Cup 2023, in C++. Olympiads came first for me, and everything else on this page grew out of them.",
         quote: "A great discovery solves a great problem, but there is a grain of discovery in the solution of any problem.", quoteBy: "George Pólya, How to Solve It, 1945",
         parts: [
-          { model: "code", title: "C++", hook: "The language I compete in." },
-          { model: "graph", title: "Graphs" },
-          { model: "sorting", title: "Algorithms" }
+          { model: "graph", title: "IT Cup 2023", hook: "Only 15 got through. I was 12th.", text: "About 170 people were in the Junior online round. The final was four hours of algorithms, in person." },
+          { model: "trophy", title: "Math olympiads", hook: "One spring, gold and silver.", text: "Gold Medal at the SmartCo olympiad and a Silver Award at SASMO 2026, which had 61,730 participants from 52 countries and regions." },
+          { model: "sorting", title: "Teaching C++", hook: "Now I'm the one explaining the bugs.", text: "50 hours of C++ lessons for beginners in 2026, from the first variable to searching and sorting." }
         ] },
-      { title: "First Scene", model: "clapper", sub: "Website shipped · Flask + SQLite", status: "done",
+      { title: "First Scene", model: "clapper", sub: "Web developer · 240+ applications", status: "done",
         link: "https://firstscene.dpdns.org",
-        hook: "I put this site on the internet with a budget of zero.",
-        about: "A journal, an admin panel and certificates you can check by QR code. Free server, free domain, real website.",
+        hook: "A youth project with an audience of 400+ needed a website. I built it.",
+        about: "F1RST SCENE has members from 5 countries and has received 240+ event applications. I built its site in Russian and English, and I keep it running.",
         quote: "All the world's a stage, and all the men and women merely players.", quoteBy: "William Shakespeare, As You Like It",
         parts: [
-          { model: "fsweb", title: "The site", hook: "It's live. Go in.", text: "I built it and launched it on its own domain." },
+          { model: "fsweb", title: "The site", hook: "On the internet with a budget of zero.", text: "Free server, free domain, real website." },
           { model: "dashboard", title: "Admin panel", hook: "I can change the whole site without opening the code." },
-          { model: "journal", title: "Online journal", hook: "I gave the site its own journal." },
+          { model: "journal", title: "Online journal", hook: "A new issue every season.", text: "It is made of works the participants send in." },
           { model: "certificate", title: "QR certificates", hook: "I made certificates you can check with your phone.", text: "Scan the code and the site tells you if it is real." },
           { model: "database", title: "Flask + SQLite", hook: "This is what I built it with.", text: "Python and Flask, a SQLite database, and free hosting on PythonAnywhere." }
         ] },
@@ -321,13 +320,13 @@
           { model: "eiffel", title: "Eiffel Tower", hook: "Paris used iron. I used a black marker.", text: "Cardboard covered with white paper, and the whole lattice drawn in marker." },
           { model: "towerbridge", title: "Tower Bridge", hook: "Cardboard again, this time with cables.", text: "Two towers, the bridge between them and the cables that hold it." }
         ] },
-      { title: "Rubik's cubes", model: "rubik", sub: "My collection · 9 puzzles", status: "done",
-        hook: "One cube wasn't enough for me. I have nine.",
-        about: "From a 2×2 to a mirror cube. Then I built my own trainer, MCube.",
+      { title: "Rubik's cubes", model: "rubik", sub: "9 puzzles · taught 20+ people", status: "done",
+        hook: "I learned it from YouTube. Then I taught more than 20 people.",
+        about: "I sent my classmates the same videos and they did not understand, so I found simpler words. Then I built MCube, a 3D trainer that shows every turn.",
         quote: "If you are curious, you will find the puzzles around you. If you are determined, you will solve them.", quoteBy: "Ernő Rubik, Cubed, 2020",
         parts: [
           { model: "cubeShelf", title: "Collection", hook: "My nine, all together." },
-          { model: "mcubeweb", title: "MCube", hook: "I built my own cube trainer.", text: "A 3D cube to turn, lessons, OLL and PLL drills and a timer, all on one site. In Russian and English.", link: "https://mccube.netlify.app" },
+          { model: "mcubeweb", title: "MCube", hook: "More than 30 people have learned to solve the cube with it.", text: "My hands turn a cube without thinking, but a computer needs an exact rule for every move. Finding those rules was the hardest part, and my favourite one.", link: "https://mccube.netlify.app" },
           { model: "cube2", title: "2×2" },
           { model: "rubik", title: "3×3" },
           { model: "cube4", title: "4×4" },
@@ -338,13 +337,13 @@
           { model: "cylinder", title: "Cylinder" },
           { model: "mirror", title: "Mirror cube" }
         ] },
-      { title: "Table tennis", model: "pingpong", sub: "Plays table tennis", status: "done",
-        hook: "My sport has a table, a net and no keyboard.",
-        about: "I play table tennis. It's my life outside of code.",
+      { title: "Table tennis", model: "pingpong", sub: "2nd place · club founder", status: "done",
+        hook: "I started a school club. My students took all three top places.",
+        about: "Many students had never had a chance to play, so I asked for tables in the hallways. I trained about 15 younger students, and they took the whole junior podium at an inter-school tournament.",
         quote: "Ever tried. Ever failed. No matter. Try again. Fail again. Fail better.", quoteBy: "Samuel Beckett, Worstward Ho, 1983",
         parts: [
-          { model: "pingpong", title: "Rally" },
-          { model: "paddle", title: "Paddle" }
+          { model: "pingpong", title: "Playing", hook: "2nd place, January 2026.", text: "AISB tournament, 7 international schools. A year earlier I was 3rd in men's doubles." },
+          { model: "paddle", title: "Organizing", hook: "36 players signed up for the tournament I started.", text: "I got the school's approval, ran a week of practice and found 4 volunteers to watch the games." }
         ] },
       { title: "Machine learning & AI", model: "neural", sub: "Learning", status: "focus",
         hook: "I don't just want to use AI. I want to know how it learns.",
@@ -357,12 +356,13 @@
         ] },
       { title: "Web & apps", model: "webapps", sub: "Python · Flask · Swift", status: "focus",
         hook: "My ideas don't stay in my head. I build them.",
-        about: "Four sites and an iPhone app so far.",
+        about: "Five sites and an iPhone app so far.",
         quote: "This is for everyone.", quoteBy: "Tim Berners-Lee, London, 27 July 2012",
         parts: [
-          { model: "fsweb", title: "First Scene", hook: "A full website on a budget of zero.", text: "Journal, admin panel and QR certificates. Flask and SQLite.", link: "https://firstscene.dpdns.org" },
+          { model: "bandupweb", title: "BandUp", hook: "Most good IELTS sites cost money. I built a free one.", text: "I talked with an IELTS teacher and tested the exercises myself. Now 40 students at a preparation centre practise on it.", link: "https://bandup.dpdns.org" },
+          { model: "fsweb", title: "First Scene", hook: "A whole youth project runs on a site I built.", text: "I built and run the Russian and English website of a youth creative project. Flask and SQLite.", link: "https://firstscene.dpdns.org" },
           { model: "hangerweb", title: "Hanger", hook: "I built an app that picks your outfit.", text: "From your own closet, by mood. Flask, SQLite and Pillow.", link: "https://hanger-omega.vercel.app" },
-          { model: "mcubeweb", title: "MCube", hook: "I built my own cube trainer.", text: "A 3D cube to turn, lessons, OLL and PLL drills and a timer, all on one site. In Russian and English.", link: "https://mccube.netlify.app" },
+          { model: "mcubeweb", title: "MCube", hook: "More than 30 people have learned to solve the cube with it.", text: "My hands turn a cube without thinking, but a computer needs an exact rule for every move. Finding those rules was the hardest part, and my favourite one.", link: "https://mccube.netlify.app" },
           { model: "mederxweb", title: "MederX", hook: "I made the site for an international tournament.", text: "MederX 2027: olympiads, hackathons and robot competitions for school and university students.", link: "https://chyngyzmalabaev.dpdns.org/mederx/" },
           { model: "lockin", title: "Lock In", hook: "Then I left the browser and made an iPhone app.", text: "It has its own home-screen widget and is written in Swift." }
         ] },
@@ -376,31 +376,31 @@
           { model: "gitgraph", title: "Repositories", hook: "You can see every change I made to this site." },
           { model: "ghpages", title: "GitHub Pages", hook: "I keep this whole site online for free.", text: "GitHub Pages and a free domain." }
         ] },
-      { title: "IELTS", model: "book", status: "goal",
-        hook: "I'm working on this one right now.",
-        about: "English is part of my road to computer science.",
+      { title: "IELTS", model: "book", sub: "6.5 · November 2026", status: "done",
+        hook: "My first English exam at my new school came back with 27%.",
+        about: "I had just moved, and every lesson was in English. I wrote an essay every day. The next year my school mark was 90, and in November 2026 I got 6.5 on IELTS.",
         quote: "The limits of my language mean the limits of my world.", quoteBy: "Ludwig Wittgenstein, Tractatus Logico-Philosophicus, 1921",
         parts: [
-          { model: "headphones", title: "Listening" },
-          { model: "book", title: "Reading" },
-          { model: "writing", title: "Writing" },
-          { model: "mic", title: "Speaking" }
+          { model: "headphones", title: "Listening", hook: "7.0, two years after my lessons switched to English." },
+          { model: "book", title: "Reading", hook: "I used to not understand the questions. Now it's 7.0." },
+          { model: "writing", title: "Writing", hook: "One essay a day, then hours on my own mistakes.", text: "That was my routine. On the exam it became 6.5." },
+          { model: "mic", title: "Speaking", hook: "6.0. My lowest score, and I'm showing it anyway." }
         ] },
-      { title: "SAT", model: "laptop", status: "goal",
-        hook: "Not finished yet. Neither am I.",
-        about: "I'm preparing for it now.",
+      { title: "SAT", model: "laptop", sub: "1550 / 1600 · December 2026", status: "done",
+        hook: "1550 out of 1600. Math: a full 800.",
+        about: "Two years before this exam I could not understand the questions on an English test.",
         quote: "In the fields of observation, chance favors only the prepared mind.", quoteBy: "Louis Pasteur, lecture in Lille, 1854",
         parts: [
-          { model: "laptop", title: "Digital SAT" },
-          { model: "satbook", title: "Reading and Writing" },
-          { model: "calculator", title: "Math" }
+          { model: "laptop", title: "Digital SAT", hook: "99th percentile.", text: "5 December 2026: 1550 out of 1600." },
+          { model: "satbook", title: "Reading and Writing", hook: "From 27% in English to 750 out of 800.", text: "98th percentile." },
+          { model: "calculator", title: "Math", hook: "800 out of 800. There is no higher score." }
         ] },
-      { title: "ORT", model: "ortsheet", status: "goal",
-        hook: "My country's test. My turn.",
-        about: "I'm preparing for it now.",
+      { title: "ORT", model: "ortsheet", sub: "200 points · 2026", status: "done",
+        hook: "200 points. Top 5% in the country.",
+        about: "I took it in 2026, the same year I finished school with honours. About 67,000 people took the main test.",
         quote: "It is written in the language of mathematics.", quoteBy: "Galileo Galilei on the universe, The Assayer, 1623",
         parts: [
-          { model: "ortsheet", title: "ORT" },
+          { model: "ortsheet", title: "ORT", hook: "200 on the main test.", text: "My level of Kyrgyz, the state language, was marked “high”." },
           { model: "ortmath", title: "Mathematics" },
           { model: "ortbook", title: "Verbal" }
         ] }
@@ -1023,6 +1023,19 @@
             x.fillStyle = o[0]; x.fillRect(bx + 42, 156, 60, 56); x.fillRect(bx + 28, 156, 16, 34); x.fillRect(bx + 100, 156, 16, 34);
             x.fillStyle = o[1]; x.fillRect(bx + 46, 216, 24, 74); x.fillRect(bx + 74, 216, 24, 74);
             x.fillStyle = o[2]; x.fillRect(bx + 40, 296, 30, 12); x.fillRect(bx + 74, 296, 30, 12);
+          });
+        },
+        bandup(x, W, H) {
+          x.fillStyle = "#f6f7fb"; x.fillRect(0, 0, W, H); chrome(x, W, "bandup.dpdns.org");
+          x.fillStyle = "#151a2d"; x.font = "bold 40px Segoe UI, sans-serif"; x.fillText("BandUp", 24, 96);
+          x.fillStyle = "#4f5bd5"; x.font = `15px ${MONO}`; x.fillText("free IELTS preparation", 26, 124);
+          ["Listening", "Reading", "Writing", "Speaking"].forEach((t, i) => {
+            const bx = 24 + (i % 2) * 236, by = 146 + Math.floor(i / 2) * 90;
+            x.fillStyle = "#ffffff"; x.fillRect(bx, by, 226, 80);
+            x.fillStyle = "#4f5bd5"; x.fillRect(bx + 16, by + 18, 8, 44);
+            x.fillStyle = "#151a2d"; x.font = "bold 20px Segoe UI, sans-serif"; x.fillText(t, bx + 40, by + 38);
+            x.fillStyle = "#dfe3f0"; x.fillRect(bx + 40, by + 52, 160, 8);
+            x.fillStyle = "#4f5bd5"; x.fillRect(bx + 40, by + 52, [120, 120, 100, 85][i], 8);
           });
         },
         mcube(x, W, H) {
@@ -1697,6 +1710,7 @@
         },
         fsweb() { return browser(PAGES.fs); },
         hangerweb() { return browser(PAGES.hanger); },
+        bandupweb() { return browser(PAGES.bandup); },
         mcubeweb() { return browser(PAGES.mcube); },
         mederxweb() { return browser(PAGES.mederx); },
         lockin() { return phoneModel(lockinScreen); },
